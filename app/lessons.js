@@ -42,6 +42,27 @@ const copy = [
     upper:'Capital letters',lower:'Small letters', finish:'Finish', see:'My album'
   }
 ];
+const siteCopy = [
+  {
+    place:'Le chantier', hello:'Coucou ! C’est Tchou-Rex. On construit ensemble ?',
+    count:'Combien de cônes ?',add:'Combien de briques en tout ?',take:'Combien de briques reste-t-il ?',
+    build:['Construis le château !','Construis la maison !','Construis le camion !'],
+    fit:'Choisis la forme qui va dans le contour doré.',done:'La page du chantier est complète !'
+  },
+  {
+    place:'Bygget', hello:'Hej! Det är jag, Tchou-Rex. Ska vi bygga tillsammans?',
+    count:'Hur många koner?',add:'Hur många tegelstenar är det totalt?',take:'Hur många tegelstenar är kvar?',
+    build:['Bygg slottet!','Bygg huset!','Bygg lastbilen!'],
+    fit:'Välj formen som passar i den gula ramen.',done:'Byggsidan är full!'
+  },
+  {
+    place:'Building site', hello:'Hi, it’s Tchou-Rex! Let’s build together!',
+    count:'How many cones?',add:'How many bricks altogether?',take:'How many bricks are left?',
+    build:['Build the castle!','Build the house!','Build the lorry!'],
+    fit:'Choose the shape that fits the golden outline.',done:'Your building site page is complete!'
+  }
+];
+const stationDone=['La page de la gare est complète !','Stationssidan är full!','Your station page is complete!'];
 // Separators mark spoken syllables for the reveal, never split words mechanically.
 const vocabulary = [
   ['toy5','train','tåg','train'], ['prize5','gare','sta|tion','sta|tion'],
@@ -50,13 +71,21 @@ const vocabulary = [
   ['prize2','a|vion','flyg|plan','plane'], ['prize4','ba|teau','båt','boat'],
   ['toy0','livre','bok','book'], ['toy1','cra|yon','pen|na','pen|cil'],
   ['prize8','gâ|teau','tår|ta','cake'], ['prize3','pel|le|teuse','gräv|ma|skin','dig|ger'],
-  ['prize6','bal|lon','bal|long','bal|loon'], ['prize1','di|no|saure','di|no|sau|rie','di|no|saur']
+  ['prize6','bal|lon','bal|long','bal|loon'], ['prize1','di|no|saure','di|no|sau|rie','di|no|saur'],
+  ['prize9','grue','kran','crane'], ['prize10','ca|mion','last|bil','lor|ry'],
+  ['prize15','mai|son','hus','house'], ['prize11','brique','te|gel|sten','brick'],
+  ['prize12','casque','hjälm','hel|met'], ['prize14','cône','kon','cone'],
+  ['prize16','mail|let','klub|ba','mal|let'], ['prize13','brou|ette','skott|kär|ra','wheel|bar|row'],
+  ['prize17','bé|ton|nière','be|tong|bil','mix|er']
 ];
 const stickerNames = [
   ['Train en or','Guldtåg','Golden train'],['Tchou-Rex','Tchou-Rex','Tchou-Rex'],
   ['Avion','Flygplan','Plane'],['Pelleteuse','Grävmaskin','Digger'],['Bateau','Båt','Boat'],
   ['Gare','Station','Station'],['Montgolfière','Luftballong','Hot-air balloon'],
-  ['Bus','Buss','Bus'],['Gâteau','Tårta','Cake']
+  ['Bus','Buss','Bus'],['Gâteau','Tårta','Cake'],
+  ['Grue','Kran','Crane'],['Camion','Lastbil','Lorry'],['Brique','Tegelsten','Brick'],
+  ['Casque','Hjälm','Hard hat'],['Brouette','Skottkärra','Wheelbarrow'],['Cône','Kon','Cone'],
+  ['Maison','Hus','House'],['Maillet','Klubba','Mallet'],['Bétonnière','Betongbil','Concrete mixer']
 ];
 const shapeNames = [
   ['cercle','carré','triangle'],['cirkel','kvadrat','triangel'],['circle','square','triangle']
@@ -65,17 +94,23 @@ const practice = [
   ['read','read','read','read','read'],['write','write','write','write','write'],
   ['count','add','count','add','add'],['pattern','shapes','pattern','shapes','pattern']
 ];
-function lesson(mode,step,round) {
-  const type = (practice[mode] || ['read','write','count','add','pattern'])[step];
+function lesson(mode,step,round,site=false,level=0) {
+  let type = (practice[mode] || ['read','write','count','add','pattern'])[step];
+  if(site && mode===3)type=['build','pattern','build','shapes','build'][step];
+  if(site && mode===-1 && step===4)type='build';
+  if(site && type==='add' && ((mode===2 && step===3) || (mode===-1 && round%2===1)))type='take';
   const n = mode===-1 ? round : round*5+step;
-  const word = n % vocabulary.length;
-  const a = 3 + n%3, b = 2 + Math.floor(n/3)%4;
-  const count = 4 + n%5;
+  const project=(mode===3?round+Math.floor(step/2):round)%3;
+  const offset=site?14:0, size=site?vocabulary.length-offset:14;
+  const word = offset+n%size;
+  const a = type==='take'?4+n%3+level:Math.min(5,(site?2:3)+n%3+level);
+  const b = type==='take'?1+Math.floor(n/3)%3:Math.min(5,2+Math.floor(n/3)%3+level);
+  const count = Math.min(10,4+(mode===2?round+step:n)%5+level);
   const base = [[0,1],[1,1,0],[0,2,1],[2,0,0,1]][n%4];
   const pattern = Array.from({length:6},(_,i)=>base[i%base.length]);
-  const solution = {read:word,write:word,add:a+b,count,shapes:n%3,pattern:pattern.pop()}[type];
-  const answers = type==='read' ? [word,(word+3)%14,(word+7)%14] :
-    ['add','count'].includes(type) ? [solution,solution-1,solution+1] : [0,1,2];
+  const solution = {read:word,write:word,add:a+b,take:a-b,count,shapes:n%3,pattern:pattern.pop()}[type];
+  const answers = type==='read' ? [word,offset+(n+3)%size,offset+(n+7)%size] :
+    ['add','count','take'].includes(type) ? [solution,solution-1,solution+1] : [0,1,2];
   const shift = (step+round+2)%3;
-  return {type,n,word,a,b,count,pattern,solution,answers:answers.slice(shift).concat(answers.slice(0,shift))};
+  return {type,n,word,a,b,count,pattern,solution,project,answers:answers.slice(shift).concat(answers.slice(0,shift))};
 }

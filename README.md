@@ -2,7 +2,9 @@
 
 [Play Tchou-Rex](https://phelineg.github.io/tchou-rex/)
 
-A first playable trip to the railway station in French, Swedish and British English. The app starts in French. Tap the dinosaur for a greeting, the red button for a five-activity trip, or a wooden tile for five practice tasks. A completed set earns a choice of stickers until all nine are collected. Tap a sticker to hear its name or drag it to move it.
+Two adventures in French, Swedish and British English. Choose the train for the railway station or the digger for the building site. Tap the dinosaur for a greeting, the red button for a five-activity trip, or a wooden tile for five practice tasks. A completed set earns a choice of stickers until all nine on that destination's page are collected. Tap a sticker to hear its name or drag it to move it.
+
+At the building site, try **Logique** to assemble the castle, house and lorry. Tap the matching shape or drag it into the golden outline. Under **Compter**, tap each object once to count aloud. Number exercises gradually use larger quantities after three unassisted answers and step back when a hint is needed twice. The sticker reward stays the same.
 
 ## Try it locally
 
@@ -32,4 +34,4 @@ The browser stores the language, sound and letter case preferences, completed st
 - Update the cache version in `app/worker.js` whenever changing a release and add new assets to its list. Reopen after closing earlier instances to pick up a waiting service worker.
 - The smoke test needs Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs`. It creates an isolated browser context and saves screenshots under `.qa`.
 
-This first destination rotates through 14 pictured concepts, small sums, counting and shape patterns. Future work includes skill-based difficulty adjustments, more destinations and progress backups.
+The two destinations cover 23 illustrated words, small sums, subtraction, counting, shape patterns and construction puzzles. Each saves its own progress and sticker positions. The station uses the same storage keys as the first release.

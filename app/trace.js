@@ -32,6 +32,10 @@ for(const [ch,accent] of Object.entries({Å:'M35 -18a8 8 0 1 0 .1 0',Ä:'M20 -8v
  å:'M35 10a8 8 0 1 0 .1 0',ä:'M20 20v1 M50 20v1',â:'M19 24l16 -12 16 12'}))
   strokes[ch]=accent+' '+strokes[ch.normalize('NFD')[0]];
 
+for(const [ch,accent] of Object.entries({Ô:'M19 -6l16 -12 16 12',É:'M26 -6l18 -13',È:'M26 -19l18 13',
+ ô:'M19 24l16 -12 16 12',é:'M26 24l18 -14',è:'M26 10l18 14'}))
+  strokes[ch]=accent+' '+strokes[ch.normalize('NFD')[0]];
+
 function traceWord(svg,word,onComplete,onHint) {
   const width=word.length*88;
   svg.setAttribute('viewBox','-9 -32 '+width+' 164');
