@@ -2,7 +2,10 @@
 const app=document.querySelector('#app'), menu=document.querySelector('#languages');
 const key='tchou-rex-v1';
 const emptyTrip=()=>({rounds:{},steps:{},stickers:[],pending:false});
-const state={lang:0,sound:true,small:false,building:emptyTrip(),trips:{},numberLevel:0,practiceCount:0,...emptyTrip()};
+function freshState(){
+  return {lang:0,sound:true,small:false,building:emptyTrip(),trips:{},numberLevel:0,learning:Learning.create(),...emptyTrip()};
+}
+let state=freshState();
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
 let page='atlas',mode=-1,ex,solved=false,misses=0,noticeTimer;
 let world=worlds.find(w=>w.id===state.lastPlace)||worlds[state.site?1:0];
@@ -44,6 +47,7 @@ function speak(message,explicit=false){
 }
 synth?.getVoices();
 const icons={
+  lock:'<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>',
   play:'<path fill="currentColor" stroke="none" d="M5 5Q5 1 9 3L21 10Q24 12 21 14L9 21Q5 23 5 19Z"/>',
   sound:'<path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/>',
   silent:'<path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/>',
@@ -74,7 +78,8 @@ function header(title=''){
   return '<header>'+left+tabs+'<div class="tools">'+
     (main?btn(page==='atlas'?'pages':'album',art('toy4')+'<span>'+c.album+'</span>','journal',c.album):'')+
     btn('sound',icon(state.sound?'sound':'silent'),'round',state.sound?c.mute:c.voice)+
-    btn('language',flag(state.lang)+icon('down'),'lang',c.language)+'</div></header>';
+    btn('language',flag(state.lang)+icon('down'),'lang',c.language)+
+    (page==='atlas'?btn('parents',icon('lock'),'round parent-entry',Parents.title()):'')+'</div></header>';
 }
 function home(){
   const c=t();
@@ -156,6 +161,16 @@ function showSuccess(){
 function win(){
   if(solved)return;
   solved=true;
+  // Persist when the activity is solved, even before the next button is tapped.
+  // Reopening that same step must not turn it into additional evidence.
+  const current=trip();
+  current.logged??={};
+  if(!current.logged[mode]){
+    Learning.record(state.learning,ex,state.lang,state.small,world);
+    current.logged[mode]={word:ex.word};
+    if(mode===-1&&ex.type==='read')current.pairedWord=ex.word;
+    save();
+  }
   showSuccess();
   const extra=['write','read','match'].includes(ex.type)?wordAt(ex.word):
     ['pattern','shapes','build'].includes(ex.type)?shapeNames[state.lang][ex.solution]:
@@ -170,9 +185,12 @@ function hint(){
 function prepareGame(){
   const {type,pictures,n}=ex;
   const icon=world.offset+(n+1)%world.size;
-  if(type==='pairs')ex.deck=[...pictures,...pictures];
-  if(type==='difference')ex.deck=[...Array(5).fill(icon),ex.word];
-  if(type==='order')ex.deck=Array.from({length:5+state.numberLevel},(_,i)=>i+1);
+  if(type==='pairs'){
+    const cards=ex.level?[...pictures,world.offset+(n+2)%world.size]:pictures;
+    ex.deck=[...cards,...cards];
+  }
+  if(type==='difference')ex.deck=[...Array(ex.level?7:5).fill(icon),ex.word];
+  if(type==='order')ex.deck=Array.from({length:5+ex.level},(_,i)=>i+1);
   if(!ex.deck)return;
   for(let i=ex.deck.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1));
@@ -203,6 +221,11 @@ function playCard(i){
       if(deck[open[0]]===value){
         open.forEach(k=>matched.add(k));open.length=0;
       }else{
+        // Discovering an unseen card is part of the game. Count a mismatch
+        // only if both cards have been revealed before.
+        ex.seen??=new Set();
+        if(open.every(k=>ex.seen.has(k)))ex.errors++;
+        open.forEach(k=>ex.seen.add(k));
         // Never redraw an old board after the player changes activities.
         const current=ex;
         setTimeout(()=>{
@@ -213,6 +236,7 @@ function playCard(i){
     }
   }else if(type==='order'){
     if(value!==matched.size+1){
+      ex.errors++;
       speak(String(matched.size+1));
       app.querySelector('[data-act="card-'+deck.indexOf(matched.size+1)+'"]').classList.add('suggest');
       return;
@@ -220,6 +244,7 @@ function playCard(i){
     matched.add(i);speak(String(value));
   }else{
     if(value!==ex.word){
+      ex.errors++;
       hint();
       if(++misses>=2)app.querySelector('[data-act="card-'+deck.indexOf(ex.word)+'"]').classList.add('suggest');
       return;
@@ -244,6 +269,7 @@ function answer(value,button){
     }
   }
   if(value===ex.solution){win();return}
+  ex.errors++;
   button.classList.add('tried');hint();
   if(++misses>=2)app.querySelector('[data-act="answer-'+ex.solution+'"]').classList.add('suggest');
 }
@@ -286,10 +312,14 @@ function dragStickers(){
 function render(){
   document.documentElement.lang=languages[state.lang];
   app.className=page;
-  app.innerHTML=({atlas,pages:atlas,home,exercise,reward,album})[page]();
+  app.innerHTML=({atlas,pages:atlas,home,exercise,reward,album,parents:Parents.view})[page]();
   window.scrollTo(0,0);
   if(page==='exercise'){
-    if(ex.type==='write'&&!solved)traceWord(app.querySelector('#trace'),display(ex.word),win,hint);
+    if(ex.type==='write'&&!solved)traceWord(app.querySelector('#trace'),display(ex.word),win,letter=>{
+      ex.errors++;
+      if(letter)ex.trouble.add(letter);
+      hint();
+    });
     if(ex.type==='build'&&!solved)enableBlockDrag(app,button=>answer(Number(button.dataset.act.split('-')[1]),button));
     if(solved)showSuccess();
   }
@@ -298,7 +328,10 @@ function render(){
 function begin(){
   solved=false;misses=0;page='exercise';
   const current=trip();
-  ex=lesson(mode,current.steps[mode]||0,current.rounds[mode]||0,world,state.numberLevel);
+  ex=lesson(mode,current.steps[mode]||0,current.rounds[mode]||0,world,state.numberLevel,state.learning.skills);
+  const previous=current.logged?.[mode]?.word;
+  const paired=mode===-1&&ex.type==='write'?current.pairedWord:undefined;
+  Learning.adapt(state.learning,ex,world,state.lang,state.small,previous??paired,mode===-1);
   prepareGame();
   if(ex.type==='build'){
     ex.placed=0;
@@ -311,15 +344,8 @@ function next(){
   const current=trip();
   const step=(current.steps[mode]||0)+1;
   current.steps[mode]=step%5;
-  if(['add','count','take'].includes(ex.type)){
-    // Keep numbers small while help is useful. This never changes the reward.
-    state.practiceCount=misses?0:state.practiceCount+1;
-    if(misses>=2)state.numberLevel=Math.max(0,state.numberLevel-1);
-    if(state.practiceCount===3){
-      state.numberLevel=Math.min(2,state.numberLevel+1);
-      state.practiceCount=0;
-    }
-  }
+  delete current.logged[mode];
+  if(mode===-1&&ex.type==='write')delete current.pairedWord;
   if(step<5){save();begin();return;}
   current.rounds[mode]=(current.rounds[mode]||0)+1;
   current.pending=current.stickers.length<9;
@@ -349,6 +375,9 @@ document.addEventListener('click',event=>{
   if(!button)return;
   const [action,id]=button.dataset.act.split('-'), i=Number(id);
   switch(action){
+    case 'parents':hush();Parents.open();break;
+    case 'profile':Parents.change(i);break;
+    case 'erase':Parents.confirmReset();break;
     case 'atlas':case 'pages':page=action;render();sayPage();break;
     case 'home':hush();page='home';render();break;
     case 'place':
@@ -363,7 +392,12 @@ document.addEventListener('click',event=>{
       menu.close();
       if(state.lang===i)return;
       state.lang=i;save();
-      if(page==='exercise'&&ex.type==='write')solved=false;
+      if(page==='exercise'&&['read','match','write'].includes(ex.type)&&!solved){
+        ex.errors=0;ex.trouble.clear();misses=0;
+      }
+      if(page==='exercise'&&ex.type==='write'&&solved){
+        begin();break;
+      }
       render();sayPage();break;
     case 'sound':
       state.sound=!state.sound;save();
@@ -376,7 +410,7 @@ document.addEventListener('click',event=>{
     case 'hello':speak(t().hello,true);break;
     case 'repeat':speak(promptText(),true);break;
     case 'case':state.small=!state.small;save();begin();break;
-    case 'reset':begin();break;
+    case 'reset':solved=false;render();sayPage();break;
     case 'count':
       if(!button.classList.contains('counted')){
         button.classList.add('counted');
@@ -391,6 +425,10 @@ document.addEventListener('click',event=>{
   }
 });
 menu.addEventListener('click',e=>{if(e.target===menu)menu.close()});
+// Discard stale state in other open copies after a parent resets this installation.
+window.addEventListener('storage',e=>{
+  if(e.key===key&&e.newValue===null)location.reload();
+});
 render();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){
   navigator.serviceWorker.register('./worker.js').catch(()=>{});

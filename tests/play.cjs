@@ -34,7 +34,20 @@ const assert=require('node:assert/strict');
    }
    await p.locator('[data-act=next]').waitFor()
  }
- await trace();await snap('traced');await act('next');await act('count-0');await act('count-1');await snap('count');await act('answer-4');
+ // Drag off the bottom of R in TRAIN. Clearing the ink should preserve which
+ // letter needed guidance, without marking the other four as retries.
+ const stroke=await p.locator('#trace g').nth(1).evaluate(g=>{
+   const matrix=g.getScreenCTM();
+   return [90,145].map(y=>{
+     const point=new DOMPoint(10,y).matrixTransform(matrix);
+     return [point.x,point.y];
+   });
+ });
+ await p.mouse.move(...stroke[0]);await p.mouse.down();await p.mouse.move(...stroke[1],{steps:12});await p.mouse.up();
+ await act('reset');await trace();await snap('traced');
+ assert.deepEqual(await p.evaluate(()=>Object.entries(state.learning.languages[0].letters).map(([ch,r])=>[ch,r.clean])),
+   [['T',1],['R',0],['A',1],['I',1],['N',1]]);
+ await act('next');await act('count-0');await act('count-1');await snap('count');await act('answer-4');
  await act('next');await snap('add');await act('answer-5');await act('next');await snap('logic');await act('answer-1');await act('next');await snap('reward');
  await act('prize-0');await snap('album');
  const box=await p.locator('.sticker').boundingBox();
@@ -44,7 +57,7 @@ const assert=require('node:assert/strict');
  // Model an iPad upgrading from the first release while keeping its earned sticker.
  await p.evaluate(()=>{
    const saved=JSON.parse(localStorage.getItem('tchou-rex-v1'));
-   for(const key of ['building','site','trips','lastPlace','practiceCount','numberLevel'])delete saved[key];
+   for(const key of ['building','site','trips','lastPlace','practiceCount','numberLevel','learning','logged'])delete saved[key];
    saved.steps[-1]=2;
    localStorage.setItem('tchou-rex-v1',JSON.stringify(saved));
  })
@@ -76,10 +89,10 @@ const assert=require('node:assert/strict');
    await act('next')
  }
  await act('prize-9');await act('home');await act('practice-2')
- for(const id of [4,7,7]){
+ for(const id of [4,5,6]){
    await act('answer-'+id);await act('next')
  }
- await p.locator('.take').waitFor();await snap('take');await act('answer-3')
+ await p.locator('.take').waitFor();await snap('take');await act('answer-2')
  await act('next');await act('home');await act('atlas');await act('place-0')
  for(const i of [1,2,0]){
    await act('language');await act('pick-'+i);await snap('lang'+i)

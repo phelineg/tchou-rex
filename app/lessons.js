@@ -94,7 +94,7 @@ const practice = [
   ['read','read','read','read','read'],['write','write','write','write','write'],
   ['count','add','count','add','add'],['pattern','shapes','pattern','shapes','pattern']
 ];
-function lesson(mode,step,round,world,level=0) {
+function lesson(mode,step,round,world,legacyLevel=0,skills={}) {
   const site=world.id==='site';
   let type = (practice[mode] || ['read','write','count','add','pattern'])[step];
   if(site && mode===3)type=['build','pattern','build','shapes','build'][step];
@@ -107,6 +107,8 @@ function lesson(mode,step,round,world,level=0) {
     if(mode===3)type=cycle[(step+round)%cycle.length];
     if(mode===-1 && step===4)type=cycle[round%cycle.length];
   }
+  const numeric=['count','add','take','order'].includes(type);
+  const level=skills[Learning.skillFor(type)]?.level??(numeric?legacyLevel:0);
   const n = mode===-1 ? round : round*5+step;
   const project=world.id==='castle'?0:(mode===3?round+Math.floor(step/2):round)%3;
   const {offset,size}=world;
@@ -114,7 +116,7 @@ function lesson(mode,step,round,world,level=0) {
   const a = type==='take'?4+n%3+level:Math.min(5,(site?2:3)+n%3+level);
   const b = type==='take'?1+Math.floor(n/3)%3:Math.min(5,2+Math.floor(n/3)%3+level);
   const count = Math.min(10,4+(mode===2?round+step:n)%5+level);
-  const base = [[0,1],[1,1,0],[0,2,1],[2,0,0,1]][n%4];
+  const base = [[0,1],[1,1,0],[0,2,1],[2,0,0,1]][level+n%(4-level)];
   const pattern = Array.from({length:6},(_,i)=>base[i%base.length]);
   const next=pattern.pop();
   const solution = {read:word,match:word,write:word,add:a+b,take:a-b,count,shapes:n%3,pattern:next,pictures:next}[type];
@@ -122,5 +124,5 @@ function lesson(mode,step,round,world,level=0) {
   const answers = ['read','match'].includes(type) ? pictures :
     ['add','count','take'].includes(type) ? [solution,solution-1,solution+1] : [0,1,2];
   const shift = (step+round+2)%3;
-  return {type,n,word,a,b,count,pattern,solution,project,pictures,answers:answers.slice(shift).concat(answers.slice(0,shift))};
+  return {type,n,level,word,a,b,count,pattern,solution,project,pictures,answers:answers.slice(shift).concat(answers.slice(0,shift))};
 }

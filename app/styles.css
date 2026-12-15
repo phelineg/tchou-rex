@@ -184,7 +184,8 @@ dialog::backdrop{background:#26343861;backdrop-filter:blur(4px)}
 .journal.map{margin-left:auto;background:var(--paper),linear-gradient(#faf9dd,#e9e9c5);border-color:#babe89;box-shadow:0 .11rem 0 #b0b17c}
 .map .icon{font-size:.8rem}
 .deck{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5svh 2vw}
-.order .deck:has(.card:nth-child(7)){grid-template-columns:repeat(4,1fr)}
+.deck:has(.card:nth-child(7)){grid-template-columns:repeat(4,1fr)}
+.deck:has(.card:nth-child(7)) .card{width:min(21vw,25svh)}
 .card.tile{position:relative;font-size:2rem;width:min(23vw,25svh);height:min(24vw,22svh);min-height:0;padding:.3rem}
 .deck .card img{height:92%;width:92%;transform:none}
 .covered{color:#fff3dc;background:var(--paper),repeating-linear-gradient(45deg,#305980,#305980 6px,#2a547a 6px,#2a547a 12px);font:800 2.5rem Fraunces}
@@ -211,7 +212,7 @@ dialog::backdrop{background:#26343861;backdrop-filter:blur(4px)}
   .atlas-body{justify-content:center}
   .hero.long .departure h1{font-size:6.5vw}
   .card.tile{width:26vw;height:26vw}
-  .order .deck:has(.card:nth-child(7)) .card{width:21vw;height:23vw}
+  .deck:has(.card:nth-child(7)) .card{width:21vw;height:23vw}
 }
 @media(max-width:750px){
   .map span,.map .icon{display:none}

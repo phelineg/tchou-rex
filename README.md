@@ -8,7 +8,18 @@ At a destination, tap the dinosaur for a greeting, the red button for a five-act
 
 The new trips include picture sequences, matching pairs, spotting the odd picture and putting numbers in order. In reading practice, children can match a picture to a word and a word to a picture.
 
-At the building site, try **Logique** to assemble the castle, house and lorry. Tap the matching shape or drag it into the golden outline. Under **Compter**, tap each object once to count aloud. Number exercises gradually use larger quantities after three unassisted answers and step back when a hint is needed twice. The sticker reward stays the same.
+At the building site, try **Logique** to assemble the castle, house and lorry. Tap the matching shape or drag it into the golden outline. Under **Compter**, tap each object once to count aloud.
+
+## Parent zone and adaptive practice
+
+On the destinations screen, tap the padlock at the top right and solve the addition question. Use the three language tabs to review word recognition, tracing, and uppercase and lowercase letters. These tabs leave the child's chosen language unchanged. Expand either word total to see the words attempted. The totals count familiar items out of the vocabulary and letters available in each language.
+
+- Three consecutive successes without retries turn an item green. Tracing measures how closely a finger follows the guides. It does not assess independent handwriting.
+- A word that needed another attempt returns sooner. Spacing increases with success, using completed activities and time since practice. A difficult letter can influence the next word in another destination. Guided trips keep reading and tracing paired.
+- Counting, addition, subtraction and number order adapt separately across languages. Three first-try successes move each skill up a level. Two retries in a single exercise move it down one level. Some puzzles also gain more cards or more complex patterns. Everyone earns the same stickers.
+- The report includes shared maths and logic results and the last 12 completed exercises. Older saves keep their sets and stickers. Detailed results start with this update.
+
+To clear a test run, scroll to **Tout réinitialiser** (Reset everything), enter the four-digit number shown and confirm. This permanently deletes all Tchou-Rex learning records, trip progress, stickers and preferences in this installation. It leaves the offline files and other browser data in place.
 
 ## Try it locally
 
@@ -36,6 +47,6 @@ The browser stores the language, sound and letter case preferences, completed st
 - Pushing to `main` publishes the contents of the `app` folder via GitHub Actions.
 - Destination data and translations are in `app/worlds.js`. The two original lessons and the activity generator are in `app/lessons.js`. Letter paths are in `app/trace.js`. Tracing checks 80% centreline coverage per letter, including at least 55% of each component. It accepts strokes in any order.
 - Update the cache version in `app/worker.js` whenever changing a release and add new assets to its list. Reopen after closing earlier instances to pick up a waiting service worker.
-- The smoke test needs Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs`. It creates an isolated browser context and saves screenshots under `.qa`.
+- The tests need Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs` and `node tests/parents.cjs`. Each uses an isolated browser context and saves screenshots under `.qa`. The latter tests reset only with disposable data.
 
 The nine destinations contain 86 illustrated vocabulary entries and 81 collectible stickers. Each saves its own progress and sticker positions. The original two destinations retain their storage layout from earlier releases.

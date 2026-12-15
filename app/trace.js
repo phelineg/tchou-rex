@@ -63,7 +63,7 @@ function traceWord(svg,word,onComplete,onHint) {
         return {x:x+i*88,y,hit:false};
       });
     });
-    return {group,segments,points:segments.flat(),done:false};
+    return {ch,group,segments,points:segments.flat(),done:false};
   }).filter(Boolean);
   const ink=make('path',{class:'ink'});
   const dot=make('circle',{r:5,class:'start'});
@@ -130,7 +130,8 @@ function traceWord(svg,word,onComplete,onHint) {
     if(bad>samples*.55 && samples>6){
       for(const point of fresh)point.hit=false;
       line=beforeStroke;ink.setAttribute('d',line);
-      onHint();
+      const touched=letters.find(l=>l.points.some(p=>fresh.has(p)));
+      onHint((touched||letters.find(l=>!l.done))?.ch);
     }
     refresh();
   };
