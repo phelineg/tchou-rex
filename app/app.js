@@ -2,14 +2,19 @@
 const app=document.querySelector('#app'), menu=document.querySelector('#languages');
 const key='tchou-rex-v1';
 const emptyTrip=()=>({rounds:{},steps:{},stickers:[],pending:false});
-let state={lang:0,sound:true,small:false,site:false,building:emptyTrip(),numberLevel:0,practiceCount:0,...emptyTrip()};
+const state={lang:0,sound:true,small:false,building:emptyTrip(),trips:{},numberLevel:0,practiceCount:0,...emptyTrip()};
 try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
-let page='home',mode=-1,ex,solved=false,misses=0,noticeTimer;
-// Keep the first release's station keys in place, including unclaimed rewards.
-const trip=()=>state.site?state.building:state;
-const t=()=>({...copy[state.lang],done:stationDone[state.lang],...(state.site?siteCopy[state.lang]:{})});
+let page='atlas',mode=-1,ex,solved=false,misses=0,noticeTimer;
+let world=worlds.find(w=>w.id===state.lastPlace)||worlds[state.site?1:0];
+// The two original destinations retain their storage layout across upgrades.
+function trip(w=world){
+  if(w.id==='station')return state;
+  if(w.id==='site')return state.building;
+  return state.trips[w.id]??=emptyTrip();
+}
+const t=()=>translation(world,state.lang);
 const wordAt=i=>vocabulary[i][state.lang+1].replaceAll('|','');
-const display=i=>state.small?wordAt(i):wordAt(i).toUpperCase();
+const display=i=>state.small?wordAt(i).toLowerCase():wordAt(i).toUpperCase();
 const art=(id,cls='')=>'<img draggable="false" alt="" class="'+cls+'" src="assets/'+id+'.webp">';
 function notice(msg){
   const area=document.querySelector('#notice');
@@ -50,25 +55,31 @@ const icons={
 const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24" class="icon">'+icons[id]+'</svg>';
 const btn=(action,body,cls='',label='')=>'<button type="button" class="'+cls+'" data-act="'+action+'"'+(label?' aria-label="'+label+'"':'')+'>'+body+'</button>';
 const flag=i=>'<span aria-hidden="true" class="flag f'+i+'"></span>';
-function destinations(){
-  const places=[copy[state.lang].place,siteCopy[state.lang].place];
-  return '<nav class="places">'+places.map((place,i)=>
-    '<button data-act="place-'+i+'" aria-pressed="'+(Boolean(i)===state.site)+'">'+
-    art(i?'prize3':'toy5')+'<span>'+place+'</span></button>').join('')+'</nav>';
+function atlas(){
+  const c=t(),book=page==='pages';
+  return header()+'<section class="atlas-body"><h1>'+art(book?'toy4':'map')+(book?c.pages:c.where)+'</h1>'+
+    '<nav class="places">'+worlds.map((w,i)=>{
+      const progress=trip(w);
+      const marker=book?'<small>'+progress.stickers.length+' / 9</small>':
+        progress.pending?art('toy4','earned'):progress.steps[-1]?'<small>'+icon('play')+'</small>':'';
+      return btn('place-'+i,'<span class="postcard">'+art(w.id)+'</span><span class="caption">'+w.names[state.lang]+marker+'</span>','destination');
+    }).join('')+'</nav></section>';
 }
 function header(title=''){
   const c=t();
-  const left=page==='home'?'<div class="brand">'+art('toy5')+'<span>Tchou<span>-Rex</span></span></div>':
-    btn('home',icon('back'),'round',c.back)+'<h2>'+title+'</h2>';
-  const tabs=page==='home'||page==='album'?destinations():'';
+  const main=page==='atlas'||page==='home';
+  const left=main?'<div class="brand">'+art('toy5')+'<span>Tchou<span>-Rex</span></span></div>':
+    btn(page==='pages'?'atlas':'home',icon('back'),'round',c.back)+'<h2>'+title+'</h2>';
+  const tabs=page==='home'||page==='album'?btn(page==='album'?'pages':'atlas',art('map')+'<span>'+c.map+'</span>'+icon('down'),'journal map',c.map):'';
   return '<header>'+left+tabs+'<div class="tools">'+
-    (page==='home'?btn('album',art('toy4')+'<span>'+c.album+'</span>','journal',c.album):'')+
+    (main?btn(page==='atlas'?'pages':'album',art('toy4')+'<span>'+c.album+'</span>','journal',c.album):'')+
     btn('sound',icon(state.sound?'sound':'silent'),'round',state.sound?c.mute:c.voice)+
     btn('language',flag(state.lang)+icon('down'),'lang',c.language)+'</div></header>';
 }
 function home(){
   const c=t();
-  return header()+'<section class="hero '+(state.site?'site':'')+'"><div class="scene"></div>'+btn('hello','','greet','Tchou-Rex')+'<div class="departure">'+
+  const size=c.place.length>10?'long':c.place.length>7?'medium':'short';
+  return header()+'<section class="hero '+size+'"><div class="scene" style="background-image:url(assets/'+world.id+'.webp)"></div>'+btn('hello','','greet','Tchou-Rex')+'<div class="departure">'+
     '<div class="eyebrow">'+icon('pin')+c.daily+'</div><h1>'+c.place+'</h1>'+
     btn('start',icon('play')+(trip().pending?c.album:trip().steps[-1]?c.resume:c.go),'primary departure-btn')+
     '</div></section><section class="practice"><h2><i></i>'+c.free+'<i></i></h2><div class="tiles">'+
@@ -84,26 +95,34 @@ function promptText(){
   if(ex.type==='build')return c.build[ex.project]+' '+c.fit;
   const word=wordAt(ex.word);
   if(ex.type==='read')return ['Montre-moi le mot ','Hitta ordet ','Show me the word '][state.lang]+word+'.';
+  if(ex.type==='match')return c.match+' '+word+'.';
   if(ex.type==='write')return ['Trace le mot ','Spåra ordet ','Trace the word '][state.lang]+word+'.';
   return c[ex.type];
 }
 function promptView(){
   const {type,word,a,b,count,pattern,solution}=ex;
   const pieces=(n,start=0)=>'<div class="pieces">'+Array.from({length:n},(_,i)=>
-    btn('count-'+(start+i),art(state.site?'prize11':'toy7'),'countable',String(start+i+1))).join('')+'</div>';
+    btn('count-'+(start+i),art(world.items[1]),'countable',String(start+i+1))).join('')+'</div>';
   switch(type){
     case 'read':case 'write':return art(vocabulary[word][0],'object');
-    case 'count':return '<div class="pieces carriages">'+Array.from({length:count},(_,i)=>btn('count-'+i,art(state.site?'prize14':'toy8'),'carriage countable',String(i+1))).join('')+'</div>';
+    case 'match':return '<strong class="word">'+display(word)+'</strong>';
+    case 'count':return '<div class="pieces carriages">'+Array.from({length:count},(_,i)=>btn('count-'+i,art(world.items[0]),'carriage countable',String(i+1))).join('')+'</div>';
     case 'add':return '<div class="addition">'+pieces(a)+'<b>+</b>'+pieces(b,a)+'</div><div class="sum">'+a+' + '+b+' = ?</div>';
     case 'take':return '<div class="addition">'+pieces(a-b)+'<div class="removed">'+art('prize13')+
       Array.from({length:b},()=>art('prize11')).join('')+'</div></div><div class="sum">'+a+' − '+b+' = ?</div>';
     case 'build':return blueprint(ex.project,ex.placed);
-    case 'pattern':return '<div class="pattern">'+pattern.map(shape).join('')+'<b>?</b></div>';
+    case 'pattern':case 'pictures':return '<div class="pattern">'+pattern.map(i=>type==='pictures'?art(vocabulary[ex.pictures[i]][0]):shape(i)).join('')+'<b>?</b></div>';
+    case 'order':case 'pairs':case 'difference':return gameView();
     case 'shapes':return '<div class="example">'+shape(solution)+'</div>';
   }
 }
 function answersView(){
   const {type,word,answers}=ex;
+  if(ex.deck)return '';
+  if(type==='pictures'||type==='match')return '<div class="options">'+answers.map(a=>{
+    const id=type==='match'?a:ex.pictures[a];
+    return btn('answer-'+a,art(vocabulary[id][0]),'option image-choice',wordAt(id));
+  }).join('')+'</div>';
   if(type==='write')return '<svg id="trace" role="img" aria-label="'+display(word)+'"></svg>'+
     '<div class="trace-actions">'+btn('case',state.small?'ABC':'abc','small',state.small?t().upper:t().lower)+btn('reset',icon('reset'),'round',t().retry)+'</div>';
   const cls=type==='read'&&answers.some(i=>display(i).length>8)?'option long':'option';
@@ -123,8 +142,8 @@ function showSuccess(){
   const feedback=app.querySelector('.feedback');
   app.querySelector('.lesson').classList.add('success');
   let label=good;
-  if(ex.type==='read'){
-    label=vocabulary[ex.word][state.lang+1].split('|').map(s=>state.small?s:s.toUpperCase()).join(' · ');
+  if(['read','match'].includes(ex.type)){
+    label=vocabulary[ex.word][state.lang+1].split('|').map(s=>state.small?s.toLowerCase():s.toUpperCase()).join(' · ');
   }
   feedback.innerHTML='<span>'+icon('check')+label+'</span>'+btn('next',(final?c.finish:c.next)+icon('next'),'primary');
   app.querySelectorAll('.option').forEach(el=>{
@@ -138,14 +157,77 @@ function win(){
   if(solved)return;
   solved=true;
   showSuccess();
-  const extra=['write','read'].includes(ex.type)?wordAt(ex.word):
-    ['pattern','shapes','build'].includes(ex.type)?shapeNames[state.lang][ex.solution]:String(ex.solution);
-  speak(t().yes[ex.n%3]+' '+extra+'.');
+  const extra=['write','read','match'].includes(ex.type)?wordAt(ex.word):
+    ['pattern','shapes','build'].includes(ex.type)?shapeNames[state.lang][ex.solution]:
+    ex.type==='pictures'?wordAt(ex.pictures[ex.solution]):ex.deck?'':String(ex.solution);
+  speak(t().yes[ex.n%3]+(extra?' '+extra+'.':''));
 }
 function hint(){
   const msg=ex.type==='write'?t().help:ex.type==='build'?t().fit:t().hint;
   app.querySelector('.feedback').textContent=msg;
   speak(msg);
+}
+function prepareGame(){
+  const {type,pictures,n}=ex;
+  const icon=world.offset+(n+1)%world.size;
+  if(type==='pairs')ex.deck=[...pictures,...pictures];
+  if(type==='difference')ex.deck=[...Array(5).fill(icon),ex.word];
+  if(type==='order')ex.deck=Array.from({length:5+state.numberLevel},(_,i)=>i+1);
+  if(!ex.deck)return;
+  for(let i=ex.deck.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [ex.deck[i],ex.deck[j]]=[ex.deck[j],ex.deck[i]];
+  }
+  ex.open=[];
+  ex.matched=new Set();
+}
+function gameView(){
+  const {deck,type,matched,open}=ex;
+  return '<div class="deck">'+deck.map((id,i)=>{
+    const done=matched.has(i),hidden=type==='pairs'&&!done&&!open.includes(i);
+    const label=hidden?t().card+' '+(i+1):type==='order'?String(id):wordAt(id);
+    const face=hidden?'?':type==='order'?art(world.items[0])+'<b>'+id+'</b>':art(vocabulary[id][0]);
+    return btn('card-'+i,face,'tile card'+(hidden?' covered':'')+(done?' found':''),label);
+  }).join('')+'</div>';
+}
+function playCard(i){
+  if(solved||ex.matched.has(i)||ex.open.includes(i))return;
+  const {deck,type,matched,open}=ex;
+  const value=deck[i];
+  const refresh=()=>app.querySelector('.question').innerHTML=gameView();
+  if(type==='pairs'){
+    if(open.length===2)return;
+    open.push(i);
+    speak(wordAt(value));
+    if(open.length===2){
+      if(deck[open[0]]===value){
+        open.forEach(k=>matched.add(k));open.length=0;
+      }else{
+        // Never redraw an old board after the player changes activities.
+        const current=ex;
+        setTimeout(()=>{
+          open.length=0;
+          if(page==='exercise'&&ex===current)refresh();
+        },1050);
+      }
+    }
+  }else if(type==='order'){
+    if(value!==matched.size+1){
+      speak(String(matched.size+1));
+      app.querySelector('[data-act="card-'+deck.indexOf(matched.size+1)+'"]').classList.add('suggest');
+      return;
+    }
+    matched.add(i);speak(String(value));
+  }else{
+    if(value!==ex.word){
+      hint();
+      if(++misses>=2)app.querySelector('[data-act="card-'+deck.indexOf(ex.word)+'"]').classList.add('suggest');
+      return;
+    }
+    matched.add(i);
+  }
+  refresh();
+  if(type==='difference'||matched.size===deck.length)win();
 }
 function answer(value,button){
   if(solved)return;
@@ -166,13 +248,13 @@ function answer(value,button){
   if(++misses>=2)app.querySelector('[data-act="answer-'+ex.solution+'"]').classList.add('suggest');
 }
 function reward(){
-  const available=Array.from({length:9},(_,i)=>i+(state.site?9:0)).filter(i=>!trip().stickers.some(s=>s.id===i));
+  const available=Array.from({length:9},(_,i)=>i+world.firstPrize).filter(i=>!trip().stickers.some(s=>s.id===i));
   return header(t().album)+'<section class="rewards"><h1>'+t().award+'</h1><div class="gifts">'+
     available.slice(0,3).map(i=>btn('prize-'+i,art('prize'+i),'gift',stickerNames[i][state.lang])).join('')+'</div></section>';
 }
 function album(){
   const c=t(), n=trip().stickers.length;
-  return header(c.album)+'<section class="collection"><h2>'+(n===9?c.done:n?c.drag:c.empty)+'</h2>'+
+  return header(c.place)+'<section class="collection"><h2>'+(n===9?c.done:n?c.drag:c.empty)+'</h2>'+
     '<div class="book">'+(n?trip().stickers.map(({id,x,y})=>
     '<button data-id="'+id+'" class="sticker" aria-label="'+stickerNames[id][state.lang]+'" style="left:'+x+'%;top:'+y+'%">'+art('prize'+id)+'</button>').join(''):
     '<div class="unfilled">'+art('toy4')+btn('start',icon('play')+c.go,'primary')+'</div>')+'</div>'+
@@ -204,7 +286,8 @@ function dragStickers(){
 function render(){
   document.documentElement.lang=languages[state.lang];
   app.className=page;
-  app.innerHTML=({home,exercise,reward,album})[page]();
+  app.innerHTML=({atlas,pages:atlas,home,exercise,reward,album})[page]();
+  window.scrollTo(0,0);
   if(page==='exercise'){
     if(ex.type==='write'&&!solved)traceWord(app.querySelector('#trace'),display(ex.word),win,hint);
     if(ex.type==='build'&&!solved)enableBlockDrag(app,button=>answer(Number(button.dataset.act.split('-')[1]),button));
@@ -215,7 +298,8 @@ function render(){
 function begin(){
   solved=false;misses=0;page='exercise';
   const current=trip();
-  ex=lesson(mode,current.steps[mode]||0,current.rounds[mode]||0,state.site,state.numberLevel);
+  ex=lesson(mode,current.steps[mode]||0,current.rounds[mode]||0,world,state.numberLevel);
+  prepareGame();
   if(ex.type==='build'){
     ex.placed=0;
     ex.solution=plans[ex.project].slots[0][0];
@@ -252,6 +336,7 @@ function chooseSticker(id){
   trip().pending=false;save();page='album';render();speak(stickerNames[id][state.lang]);
 }
 function sayPage(){
+  if(page==='atlas'||page==='pages'){speak(page==='atlas'?t().where:t().pages);return;}
   speak(page==='exercise'?promptText():page==='home'?t().hello:page==='reward'?t().award:trip().stickers.length?t().drag:t().empty);
 }
 function languageMenu(){
@@ -264,10 +349,12 @@ document.addEventListener('click',event=>{
   if(!button)return;
   const [action,id]=button.dataset.act.split('-'), i=Number(id);
   switch(action){
+    case 'atlas':case 'pages':page=action;render();sayPage();break;
     case 'home':hush();page='home';render();break;
     case 'place':
-      state.site=Boolean(i);
-      if(page==='album'&&trip().pending)page='reward';
+      world=worlds[i];
+      state.lastPlace=world.id;
+      page=page==='pages'?(trip().pending?'reward':'album'):'home';
       save();render();speak(page==='reward'?t().award:t().place);break;
     case 'album':page=trip().pending?'reward':'album';render();sayPage();break;
     case 'language':languageMenu();break;
@@ -297,6 +384,7 @@ document.addEventListener('click',event=>{
         button.insertAdjacentHTML('beforeend','<b>'+n+'</b>');speak(String(n));
       }
       break;
+    case 'card':playCard(i);break;
     case 'answer':answer(i,button);break;
     case 'next':if(solved)next();break;
     case 'prize':chooseSticker(i);break;

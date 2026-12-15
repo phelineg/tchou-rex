@@ -36,6 +36,11 @@ for(const [ch,accent] of Object.entries({Ô:'M19 -6l16 -12 16 12',É:'M26 -6l18 
  ô:'M19 24l16 -12 16 12',é:'M26 24l18 -14',è:'M26 10l18 14'}))
   strokes[ch]=accent+' '+strokes[ch.normalize('NFD')[0]];
 
+strokes.Ö='M20 -8v1 M50 -8v1 '+strokes.O;
+strokes.ö='M20 20v1 M50 20v1 '+strokes.o;
+strokes.Œ='M35 10C-7 10 -7 90 35 90V10 M35 10H66 M35 49H61 M35 90H66';
+strokes.œ='M35 65C35 32 3 32 3 65S35 98 35 65H67C67 32 35 32 35 65Q39 102 66 84';
+
 function traceWord(svg,word,onComplete,onHint) {
   const width=word.length*88;
   svg.setAttribute('viewBox','-9 -32 '+width+' 164');
@@ -46,6 +51,7 @@ function traceWord(svg,word,onComplete,onHint) {
     return el;
   };
   const letters=[...word].map((ch,i)=>{
+    if(ch===' ')return null;
     const group=make('g',{transform:'translate('+i*88+' 0)'});
     const segments=strokes[ch].split(/ (?=M)/).map(d=>{
       make('path',{d,class:'track'},group);
@@ -58,7 +64,7 @@ function traceWord(svg,word,onComplete,onHint) {
       });
     });
     return {group,segments,points:segments.flat(),done:false};
-  });
+  }).filter(Boolean);
   const ink=make('path',{class:'ink'});
   const dot=make('circle',{r:5,class:'start'});
   let active,last,bad=0,line='',complete=false;

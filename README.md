@@ -2,7 +2,11 @@
 
 [Play Tchou-Rex](https://phelineg.github.io/tchou-rex/)
 
-Two adventures in French, Swedish and British English. Choose the train for the railway station or the digger for the building site. Tap the dinosaur for a greeting, the red button for a five-activity trip, or a wooden tile for five practice tasks. A completed set earns a choice of stickers until all nine on that destination's page are collected. Tap a sticker to hear its name or drag it to move it.
+Choose an illustrated destination to play in French, Swedish or British English. The station, building site, castle, dinosaur valley, harbour, airport, forest, farm and space are all available from the start. Tap the folded map to switch destinations. A small play symbol marks a guided trip in progress.
+
+At a destination, tap the dinosaur for a greeting, the red button for a five-activity trip, or a wooden tile for five practice tasks. A completed set earns a choice of stickers until all nine on that destination's page are collected. Tap a sticker to hear its name or drag it to move it. Open the album from the main menu to see all nine pages and their sticker counts.
+
+The new trips include picture sequences, matching pairs, spotting the odd picture and putting numbers in order. In reading practice, children can match a picture to a word and a word to a picture.
 
 At the building site, try **Logique** to assemble the castle, house and lorry. Tap the matching shape or drag it into the golden outline. Under **Compter**, tap each object once to count aloud. Number exercises gradually use larger quantities after three unassisted answers and step back when a hint is needed twice. The sticker reward stays the same.
 
@@ -30,8 +34,8 @@ The browser stores the language, sound and letter case preferences, completed st
 
 - The app uses plain JavaScript with no runtime dependencies. The release includes local copies of Nunito, Lilita One and Fraunces with licences in the assets folder.
 - Pushing to `main` publishes the contents of the `app` folder via GitHub Actions.
-- Add translations, words and activities in `app/lessons.js`. Letter paths are in `app/trace.js`. Tracing checks 80% centreline coverage per letter, including at least 55% of each component. It accepts strokes in any order.
+- Destination data and translations are in `app/worlds.js`. The two original lessons and the activity generator are in `app/lessons.js`. Letter paths are in `app/trace.js`. Tracing checks 80% centreline coverage per letter, including at least 55% of each component. It accepts strokes in any order.
 - Update the cache version in `app/worker.js` whenever changing a release and add new assets to its list. Reopen after closing earlier instances to pick up a waiting service worker.
 - The smoke test needs Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs`. It creates an isolated browser context and saves screenshots under `.qa`.
 
-The two destinations cover 23 illustrated words, small sums, subtraction, counting, shape patterns and construction puzzles. Each saves its own progress and sticker positions. The station uses the same storage keys as the first release.
+The nine destinations contain 86 illustrated vocabulary entries and 81 collectible stickers. Each saves its own progress and sticker positions. The original two destinations retain their storage layout from earlier releases.

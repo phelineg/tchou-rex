@@ -18,6 +18,7 @@ const assert=require('node:assert/strict');
  await p.locator('[data-act=place-1]').waitFor()
  await snap('home');
  await act('sound');
+ await act('place-0');
  await act('start');await snap('read');
  await act('answer-3');await act('answer-7');await act('answer-0');await snap('correct');
  await act('next');await snap('write');
@@ -38,12 +39,12 @@ const assert=require('node:assert/strict');
  await act('prize-0');await snap('album');
  const box=await p.locator('.sticker').boundingBox();
  await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.mouse.move(650,400,{steps:10});await p.mouse.up()
- await context.setOffline(true);await p.reload();await act('album');const newBox=await p.locator('.sticker').boundingBox();assert.ok(newBox.x>box.x+100);
+ await context.setOffline(true);await p.reload();await act('pages');await act('place-0');const newBox=await p.locator('.sticker').boundingBox();assert.ok(newBox.x>box.x+100);
  await act('home');
  // Model an iPad upgrading from the first release while keeping its earned sticker.
  await p.evaluate(()=>{
    const saved=JSON.parse(localStorage.getItem('tchou-rex-v1'));
-   for(const key of ['building','site','practiceCount','numberLevel'])delete saved[key];
+   for(const key of ['building','site','trips','lastPlace','practiceCount','numberLevel'])delete saved[key];
    saved.steps[-1]=2;
    localStorage.setItem('tchou-rex-v1',JSON.stringify(saved));
  })
@@ -62,13 +63,13 @@ const assert=require('node:assert/strict');
  await act('answer-0');await dragShape(2)
  assert.equal(await p.locator('.fitted').count(),1)
  for(const id of [1,0,1,2])await act('answer-'+id)
- await snap('built');await act('next');await act('prize-10');await p.reload();await act('album')
+ await snap('built');await act('next');await act('prize-10');await p.reload();await act('pages');await act('place-1')
  assert.equal(await p.locator('[data-id="10"]').count(),1)
- await act('place-0')
+ await act('pages');await act('place-0')
  assert.equal(await p.locator('[data-id="0"]').count(),1)
  assert.equal(await p.locator('.sticker').count(),1)
  await act('home');await act('start');await p.locator('.count').waitFor();await act('home')
- await act('place-1');await act('practice-3')
+ await act('atlas');await act('place-1');await act('practice-3')
  for(const [index,parts] of [[0,[2,1,0,1,2]],[1,[0]],[2,[1,1,2]],[3,[0]],[4,[1,0,0,2]]]){
    for(const id of parts)await act('answer-'+id)
    if(index===2||index===4)await snap(index===2?'house':'lorry')
@@ -79,7 +80,7 @@ const assert=require('node:assert/strict');
    await act('answer-'+id);await act('next')
  }
  await p.locator('.take').waitFor();await snap('take');await act('answer-3')
- await act('next');await act('home');await act('place-0')
+ await act('next');await act('home');await act('atlas');await act('place-0')
  for(const i of [1,2,0]){
    await act('language');await act('pick-'+i);await snap('lang'+i)
    await act('practice-1');
@@ -89,10 +90,10 @@ const assert=require('node:assert/strict');
  const issues=await p.evaluate(()=>{
    const seen=new Set(),problems=[];
    state.sound=false;page='exercise';solved=false;
-   for(state.site of [false,true])for(state.lang=0;state.lang<3;state.lang++)for(const small of [true,false]){
+   for(world of worlds)for(state.lang=0;state.lang<3;state.lang++)for(const small of [true,false]){
      state.small=small;
-     for(let round=0;round<14;round++)for(const step of [0,1]){
-       ex=lesson(-1,step,round,state.site);render();
+     for(let round=0;round<world.size;round++)for(const step of [0,1]){
+       ex=lesson(-1,step,round,world);render();
        for(const el of document.querySelectorAll('.option'))if(el.scrollWidth>el.clientWidth+1&&!seen.has(el.textContent)){
          seen.add(el.textContent);problems.push(el.textContent);
        }
@@ -101,10 +102,41 @@ const assert=require('node:assert/strict');
    return problems
  })
  assert.deepEqual(issues,[]);
- await p.reload();await act('practice-3');await check();
+ await p.reload();await act('place-0');await act('practice-3');await check();
  await act('home');await act('practice-2');await check();
  await act('home');await act('practice-0');await check();
- assert.equal(errors.length,0);
- console.log('Passed both destinations, castle, separate albums, legacy save, offline, switch, tracing and layout')
+ await act('home');await act('atlas')
+ for(const [width,height] of [[768,1024],[1180,820],[1024,768]]){
+   await p.setViewportSize({width,height});await check();await snap('menu'+width);
+ }
+ for(let i=2;i<9;i++){
+   await act('place-'+i);await check();await snap('place'+i);
+   await act('start')
+   const answer=async()=>act('answer-'+await p.evaluate(()=>ex.solution))
+   await answer();await act('next');await trace();await act('next')
+   await answer();await act('next');await answer();await act('next')
+   await check();await snap('activity'+i)
+   const {type,word,deck}=await p.evaluate(()=>ex)
+   if(type==='pairs'){
+     for(const id of new Set(deck)){
+       for(const [j,value] of deck.entries())if(value===id)await act('card-'+j)
+     }
+   }else if(type==='order'){
+     for(let n=1;n<=deck.length;n++)await act('card-'+deck.indexOf(n))
+   }else if(type==='difference')await act('card-'+deck.indexOf(word))
+   else if(type==='pictures')await answer()
+   else if(type==='build')for(const id of [2,1,0,1,2])await act('answer-'+id)
+   else throw new Error(type)
+   await act('next');await act('prize-'+(9*i));await act('home');await act('atlas')
+ }
+ await p.reload();await act('pages');await snap('sticker-menu')
+ assert.equal(await p.locator('.caption small').count(),9)
+ for(let i=0;i<9;i++){
+   await act('place-'+i)
+   assert.ok(await p.locator('.sticker').count()>0)
+   await act('pages')
+ }
+ assert.deepEqual(errors,[]);
+ console.log('Passed nine destinations, puzzles, sticker pages, legacy progress, offline reload, tracing, translations and iPad layouts')
  }finally{await browser.close()}
 })()

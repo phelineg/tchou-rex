@@ -94,23 +94,33 @@ const practice = [
   ['read','read','read','read','read'],['write','write','write','write','write'],
   ['count','add','count','add','add'],['pattern','shapes','pattern','shapes','pattern']
 ];
-function lesson(mode,step,round,site=false,level=0) {
+function lesson(mode,step,round,world,level=0) {
+  const site=world.id==='site';
   let type = (practice[mode] || ['read','write','count','add','pattern'])[step];
   if(site && mode===3)type=['build','pattern','build','shapes','build'][step];
   if(site && mode===-1 && step===4)type='build';
   if(site && type==='add' && ((mode===2 && step===3) || (mode===-1 && round%2===1)))type='take';
+  if(mode===0 && step%2===1)type='match';
+  if(world.finale){
+    const games=['pairs','pictures','difference','order'];
+    const cycle=[world.finale,...games.filter(game=>game!==world.finale)];
+    if(mode===3)type=cycle[(step+round)%cycle.length];
+    if(mode===-1 && step===4)type=cycle[round%cycle.length];
+  }
   const n = mode===-1 ? round : round*5+step;
-  const project=(mode===3?round+Math.floor(step/2):round)%3;
-  const offset=site?14:0, size=site?vocabulary.length-offset:14;
+  const project=world.id==='castle'?0:(mode===3?round+Math.floor(step/2):round)%3;
+  const {offset,size}=world;
   const word = offset+n%size;
   const a = type==='take'?4+n%3+level:Math.min(5,(site?2:3)+n%3+level);
   const b = type==='take'?1+Math.floor(n/3)%3:Math.min(5,2+Math.floor(n/3)%3+level);
   const count = Math.min(10,4+(mode===2?round+step:n)%5+level);
   const base = [[0,1],[1,1,0],[0,2,1],[2,0,0,1]][n%4];
   const pattern = Array.from({length:6},(_,i)=>base[i%base.length]);
-  const solution = {read:word,write:word,add:a+b,take:a-b,count,shapes:n%3,pattern:pattern.pop()}[type];
-  const answers = type==='read' ? [word,offset+(n+3)%size,offset+(n+7)%size] :
+  const next=pattern.pop();
+  const solution = {read:word,match:word,write:word,add:a+b,take:a-b,count,shapes:n%3,pattern:next,pictures:next}[type];
+  const pictures=[word,offset+(n+3)%size,offset+(n+7)%size];
+  const answers = ['read','match'].includes(type) ? pictures :
     ['add','count','take'].includes(type) ? [solution,solution-1,solution+1] : [0,1,2];
   const shift = (step+round+2)%3;
-  return {type,n,word,a,b,count,pattern,solution,project,answers:answers.slice(shift).concat(answers.slice(0,shift))};
+  return {type,n,word,a,b,count,pattern,solution,project,pictures,answers:answers.slice(shift).concat(answers.slice(0,shift))};
 }
