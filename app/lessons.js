@@ -90,23 +90,52 @@ const stickerNames = [
 const shapeNames = [
   ['cercle','carré','triangle'],['cirkel','kvadrat','triangel'],['circle','square','triangle']
 ];
-const practice = [
-  ['read','read','read','read','read'],['write','write','write','write','write'],
-  ['count','add','count','add','add'],['pattern','shapes','pattern','shapes','pattern']
-];
-function lesson(mode,step,round,world,legacyLevel=0,skills={}) {
+function activity(mode,step,round,world,original){
   const site=world.id==='site';
-  let type = (practice[mode] || ['read','write','count','add','pattern'])[step];
-  if(site && mode===3)type=['build','pattern','build','shapes','build'][step];
-  if(site && mode===-1 && step===4)type='build';
-  if(site && type==='add' && ((mode===2 && step===3) || (mode===-1 && round%2===1)))type='take';
-  if(mode===0 && step%2===1)type='match';
-  if(world.finale){
-    const games=['pairs','pictures','difference','order'];
-    const cycle=[world.finale,...games.filter(game=>game!==world.finale)];
-    if(mode===3)type=cycle[(step+round)%cycle.length];
-    if(mode===-1 && step===4)type=cycle[round%cycle.length];
+  const finale=world.finale||(site?'build':'pattern');
+  const puzzles=[finale,...['pairs','pictures','difference','order','shapes','pattern'].filter(t=>t!==finale)];
+  if(original){
+    const cycle=puzzles.slice(0,world.finale==='build'?5:4);
+    if(mode===-1)return ['read','write','count',site&&round%2?'take':'add',world.finale?cycle[round%cycle.length]:finale][step];
+    if(mode===0)return step%2?'match':'read';
+    if(mode===1)return 'write';
+    if(mode===2)return ['count','add','count',site?'take':'add','add'][step];
+    if(site)return ['build','pattern','build','shapes','build'][step];
+    return world.finale?cycle[(step+round)%cycle.length]:step%2?'shapes':'pattern';
   }
+  const rotation=sets=>sets[round%sets.length][step];
+  switch(mode){
+    case 0:return rotation([
+      ['read','match','initial','chunks','read'],
+      ['chunks','read','match','twins','initial']
+    ]);
+    case 1:return rotation([
+      ['write','write','twins','spell','write'],
+      ['spell','write','initial','write','twins']
+    ]);
+    case 2:
+      if(site&&!round)return ['count','add','count','take','add'][step];
+      return rotation([
+        ['count','compare','add','line','collect'],
+        ['take','line','compare','collect','add'],
+        ['collect','take','count','compare','line']
+      ]);
+    case 3:{
+      if(site&&!round)return ['build','pattern','build','shapes','build'][step];
+      const puzzle=i=>puzzles[(round*2+i)%puzzles.length];
+      return [puzzle(0),'position',puzzle(1),'mosaic','size'][step];
+    }
+    default:return rotation([
+      ['read','write','count','add',puzzles[Math.floor(round/4)%puzzles.length]],
+      ['read','write','collect','take','position'],
+      ['initial','spell','compare','line','mosaic'],
+      ['chunks','write','count','add','size']
+    ]);
+  }
+}
+function lesson(mode,step,round,world,legacyLevel=0,skills={},original=false) {
+  const site=world.id==='site';
+  const type=activity(mode,step,round,world,original);
   const numeric=['count','add','take','order'].includes(type);
   const level=skills[Learning.skillFor(type)]?.level??(numeric?legacyLevel:0);
   const n = mode===-1 ? round : round*5+step;

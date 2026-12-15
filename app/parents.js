@@ -96,7 +96,7 @@ const Parents=(()=>{
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
   window.addEventListener('pagehide',lock);
-  const label=skill=>skill==='read'?c().exerciseNames[0]:skill==='write'?c().exerciseNames[1]:c().skills[Learning.skills.indexOf(skill)];
+  const label=skill=>Activities.names[skill]?.[state.lang]??(skill==='read'?c().exerciseNames[0]:skill==='write'?c().exerciseNames[1]:c().skills[Learning.skills.indexOf(skill)]);
   const tag=(word,row)=>'<span class="tag '+Learning.stage(row)+'">'+word+'</span>';
   function languageReport(){
     const d=c(),p=state.learning.languages[selected];
@@ -117,10 +117,12 @@ const Parents=(()=>{
         (list.length?list.sort((a,b)=>a.localeCompare(b,languages[selected])).map(w=>tag(w,p[kind][w])).join(''):'<p>'+d.empty+'</p>')+'</details>';
     }).join('');
     const review=[];
-    for(const [kind] of skills){
-      const list=[...allWords].filter(w=>p[kind][w]?.streak===0||Learning.due(p[kind][w],state.learning.total,Date.now()))
+    for(const kind of ['read','write',...Activities.literacy]){
+      if(!p[kind])continue;
+      const items=kind==='twins'?alphabet.map(ch=>ch.toLowerCase()):[...allWords];
+      const list=items.filter(w=>p[kind][w]?.streak===0||Learning.due(p[kind][w],state.learning.total,Date.now()))
         .sort((a,b)=>p[kind][a].streak-p[kind][b].streak||p[kind][a].last-p[kind][b].last);
-      if(list.length)review.push('<p>'+label(kind)+' · '+list.slice(0,6).join(', ')+'</p>');
+      if(list.length)review.push('<p>'+label(kind)+' · '+list.slice(0,6).map(w=>kind==='twins'?w.toUpperCase()+' / '+w:w).join(', ')+'</p>');
     }
     const lettersToTry=Object.keys(p.letters).filter(ch=>p.letters[ch].streak===0);
     if(lettersToTry.length)review.push('<p>'+d.recap+' · '+lettersToTry.join(', ')+'</p>');
@@ -130,18 +132,23 @@ const Parents=(()=>{
       <div class="legend">${['familiar','practising','review','new'].map(k=>'<span class="'+k+'">'+d[k]+'</span>').join('')}</div>
       <div class="word-lists">${wordLists}</div>
       ${letters}
+      ${skillTable(Activities.literacy,p.activities||{})}
       <div class="review-plan"><h3>${d.due}</h3>${review.join('')||'<p>'+d.noReview+'</p>'}</div>
     </section>`;
+  }
+  function skillTable(skills,records){
+    const d=c();
+    return `<table><thead><tr><th></th><th>${d.total}</th><th>${d.first}</th></tr></thead><tbody>${
+        skills.map(skill=>{
+          const row=records[skill];
+          return '<tr><th scope="row">'+label(skill)+(row?.best?'<small>'+d.up+' '+row.best+'</small>':'')+
+            '</th><td>'+(row?.total||'–')+'</td><td>'+(row?.total?row.clean:'–')+'</td></tr>';
+        }).join('')}</tbody></table>`;
   }
   function skillsReport(){
     const d=c();
     return `<section class="panel numeracy"><h2>${art('toy2')}${d.shared}</h2><p>${d.across}</p>
-      <table><thead><tr><th></th><th>${d.total}</th><th>${d.first}</th></tr></thead><tbody>${
-        Learning.skills.map(skill=>{
-          const row=state.learning.skills[skill];
-          return '<tr><th scope="row">'+label(skill)+(row?.best?'<small>'+d.up+' '+row.best+'</small>':'')+
-            '</th><td>'+(row?.total||'–')+'</td><td>'+(row?.total?row.clean:'–')+'</td></tr>';
-        }).join('')}</tbody></table></section>`;
+      ${skillTable(Learning.skills,state.learning.skills)}</section>`;
   }
   function history(){
     const d=c();
@@ -151,7 +158,8 @@ const Parents=(()=>{
         const date=new Date(entry.time);
         const when=date.toDateString()===new Date().toDateString()?d.today:date.toLocaleDateString(languages[state.lang],{day:'numeric',month:'short'});
         const word=vocabulary[entry.word]?.[entry.lang+1].replaceAll('|','');
-        const detail=word?(entry.small?word.toLowerCase():word.toUpperCase()):entry.detail;
+        const detail=entry.skill==='twins'?word[0].toUpperCase()+' / '+word[0].toLowerCase():
+          word?(entry.small?word.toLowerCase():word.toUpperCase()):entry.detail;
         return '<div class="recent-row">'+flag(entry.lang)+'<div>'+label(entry.skill)+(detail?' · '+detail:'')+
           '<small>'+w.names[state.lang]+' · '+when+'</small></div><span>'+(entry.assisted?d.help:d.first)+'</span></div>';
       }).join(''):'<p>'+d.empty+'</p>')+'</section>';

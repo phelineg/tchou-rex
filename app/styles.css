@@ -235,7 +235,7 @@ dialog::backdrop{background:#26343861;backdrop-filter:blur(4px)}
 .addition .countable img{width:100%}
 .removed{display:flex;align-items:center;justify-content:center;position:relative;padding-left:2vw;gap:.25rem;border-left:2px dashed #bb9565}
 .removed img{width:min(7vw,10svh);opacity:.5;filter:grayscale(.4)}
-.removed img:first-child{width:min(12vw,15svh);opacity:1;filter:none}
+.removed img.cart{width:min(12vw,15svh);opacity:1;filter:none}
 .carriages{max-width:83vw;gap:.32vw}
 .carriage{width:min(15.8vw,15svh)}
 .blueprint{display:block;width:min(83vw,72svh);overflow:visible}

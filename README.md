@@ -6,7 +6,18 @@ Choose an illustrated destination to play in French, Swedish or British English.
 
 At a destination, tap the dinosaur for a greeting, the red button for a five-activity trip, or a wooden tile for five practice tasks. A completed set earns a choice of stickers until all nine on that destination's page are collected. Tap a sticker to hear its name or drag it to move it. Open the album from the main menu to see all nine pages and their sticker counts.
 
-The new trips include picture sequences, matching pairs, spotting the odd picture and putting numbers in order. In reading practice, children can match a picture to a word and a word to a picture.
+## Practice activities
+
+The four wooden tiles rotate activities in sets of five. Each destination uses its own illustrations. A set already in progress when upgrading keeps its original exercises until the next sticker.
+
+| Tile | Activities |
+| --- | --- |
+| Lire | Match words and pictures, find a missing letter and tap syllables in order. |
+| Écrire | Trace a word with a finger, match uppercase and lowercase letters and spell words with tiles. Either copy of a repeated letter works. |
+| Compter | Count, add, subtract, compare groups, find a missing number and select an exact quantity. Tap a selected object again to remove it, then use the tick to check. |
+| Logique | Compare sizes, place a picture above, below or beside a star by tapping or dragging, copy a mosaic, and play the original puzzles. |
+
+Guided trips pair a word activity with tracing or spelling, then mix in number games and a puzzle. After the first trip, new combinations rotate in. At the building site, the first maths and logic sets retain their original themes.
 
 At the building site, try **Logique** to assemble the castle, house and lorry. Tap the matching shape or drag it into the golden outline. Under **Compter**, tap each object once to count aloud.
 
@@ -17,6 +28,7 @@ On the destinations screen, tap the padlock at the top right and solve the addit
 - Three consecutive successes without retries turn an item green. Tracing measures how closely a finger follows the guides. It does not assess independent handwriting.
 - A word that needed another attempt returns sooner. Spacing increases with success, using completed activities and time since practice. A difficult letter can influence the next word in another destination. Guided trips keep reading and tracing paired.
 - Counting, addition, subtraction and number order adapt separately across languages. Three first-try successes move each skill up a level. Two retries in a single exercise move it down one level. Some puzzles also gain more cards or more complex patterns. Everyone earns the same stickers.
+- The new language activities have separate results for each language. Word-building guides fade with practice and reappear after a retry. Number sequences can reach 30, and mosaics grow from four to nine spaces.
 - The report includes shared maths and logic results and the last 12 completed exercises. Older saves keep their sets and stickers. Detailed results start with this update.
 
 To clear a test run, scroll to **Tout réinitialiser** (Reset everything), enter the four-digit number shown and confirm. This permanently deletes all Tchou-Rex learning records, trip progress, stickers and preferences in this installation. It leaves the offline files and other browser data in place.
@@ -47,6 +59,6 @@ The browser stores the language, sound and letter case preferences, completed st
 - Pushing to `main` publishes the contents of the `app` folder via GitHub Actions.
 - Destination data and translations are in `app/worlds.js`. The two original lessons and the activity generator are in `app/lessons.js`. Letter paths are in `app/trace.js`. Tracing checks 80% centreline coverage per letter, including at least 55% of each component. It accepts strokes in any order.
 - Update the cache version in `app/worker.js` whenever changing a release and add new assets to its list. Reopen after closing earlier instances to pick up a waiting service worker.
-- The tests need Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs` and `node tests/parents.cjs`. Each uses an isolated browser context and saves screenshots under `.qa`. The latter tests reset only with disposable data.
+- The tests need Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs`, `node tests/activities.cjs` and `node tests/parents.cjs`. Each uses an isolated browser context and saves screenshots under `.qa`. The last test resets only disposable data.
 
 The nine destinations contain 86 illustrated vocabulary entries and 81 collectible stickers. Each saves its own progress and sticker positions. The original two destinations retain their storage layout from earlier releases.

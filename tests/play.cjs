@@ -57,7 +57,7 @@ const assert=require('node:assert/strict');
  // Model an iPad upgrading from the first release while keeping its earned sticker.
  await p.evaluate(()=>{
    const saved=JSON.parse(localStorage.getItem('tchou-rex-v1'));
-   for(const key of ['building','site','trips','lastPlace','practiceCount','numberLevel','learning','logged'])delete saved[key];
+   for(const key of ['building','site','trips','lastPlace','practiceCount','numberLevel','learning','logged','activitiesVersion'])delete saved[key];
    saved.steps[-1]=2;
    localStorage.setItem('tchou-rex-v1',JSON.stringify(saved));
  })
@@ -97,7 +97,15 @@ const assert=require('node:assert/strict');
  for(const i of [1,2,0]){
    await act('language');await act('pick-'+i);await snap('lang'+i)
    await act('practice-1');
-   if(i===1){await trace();await act('next');await act('case');await trace();await act('next');await act('case');}
+   if(i===1){
+     await trace();await act('next');await act('case');await trace();await act('next');
+     for(const type of ['twins','spell']){
+       await p.locator('.lesson.'+type).waitFor();
+       for(let turn=0;turn<7&&!await p.evaluate(()=>solved);turn++)await act('answer-'+await p.evaluate(()=>ex.solution));
+       await act('next');
+     }
+     await act('case');
+   }
    await act('home');
  }
  const issues=await p.evaluate(()=>{
@@ -106,7 +114,9 @@ const assert=require('node:assert/strict');
    for(world of worlds)for(state.lang=0;state.lang<3;state.lang++)for(const small of [true,false]){
      state.small=small;
      for(let round=0;round<world.size;round++)for(const step of [0,1]){
-       ex=lesson(-1,step,round,world);render();
+       // The original trip always starts with read and trace. Exercise every
+       // vocabulary entry in both cases without the scheduler skipping any.
+       ex=lesson(-1,step,round,world,0,{},true);render();
        for(const el of document.querySelectorAll('.option'))if(el.scrollWidth>el.clientWidth+1&&!seen.has(el.textContent)){
          seen.add(el.textContent);problems.push(el.textContent);
        }

@@ -3,10 +3,23 @@ const app=document.querySelector('#app'), menu=document.querySelector('#language
 const key='tchou-rex-v1';
 const emptyTrip=()=>({rounds:{},steps:{},stickers:[],pending:false});
 function freshState(){
-  return {lang:0,sound:true,small:false,building:emptyTrip(),trips:{},numberLevel:0,learning:Learning.create(),...emptyTrip()};
+  return {lang:0,sound:true,small:false,building:emptyTrip(),trips:{},numberLevel:0,learning:Learning.create(),activitiesVersion:2,...emptyTrip()};
 }
 let state=freshState();
-try{Object.assign(state,JSON.parse(localStorage.getItem(key)))}catch{}
+try{
+  const saved=JSON.parse(localStorage.getItem(key));
+  Object.assign(state,saved);
+  if(saved&&!saved.activitiesVersion){
+    // Finish any five-step set already underway with its original exercises.
+    for(const w of worlds){
+      const progress=trip(w);
+      progress.original={};
+      for(const id of [-1,0,1,2,3]){
+        if(progress.steps[id]||progress.logged?.[id])progress.original[id]=true;
+      }
+    }
+  }
+}catch{}
 let page='atlas',mode=-1,ex,solved=false,misses=0,noticeTimer;
 let world=worlds.find(w=>w.id===state.lastPlace)||worlds[state.site?1:0];
 // The two original destinations retain their storage layout across upgrades.
@@ -97,6 +110,7 @@ function dots(){
 const shape=i=>'<span role="img" aria-label="'+shapeNames[state.lang][i]+'" class="shape s'+i+'"></span>';
 function promptText(){
   const c=t();
+  if(ex.prompt)return Activities.say(ex);
   if(ex.type==='build')return c.build[ex.project]+' '+c.fit;
   const word=wordAt(ex.word);
   if(ex.type==='read')return ['Montre-moi le mot ','Hitta ordet ','Show me the word '][state.lang]+word+'.';
@@ -106,6 +120,7 @@ function promptText(){
 }
 function promptView(){
   const {type,word,a,b,count,pattern,solution}=ex;
+  if(Activities.names[type])return Activities.question(ex,solved);
   const pieces=(n,start=0)=>'<div class="pieces">'+Array.from({length:n},(_,i)=>
     btn('count-'+(start+i),art(world.items[1]),'countable',String(start+i+1))).join('')+'</div>';
   switch(type){
@@ -113,8 +128,8 @@ function promptView(){
     case 'match':return '<strong class="word">'+display(word)+'</strong>';
     case 'count':return '<div class="pieces carriages">'+Array.from({length:count},(_,i)=>btn('count-'+i,art(world.items[0]),'carriage countable',String(i+1))).join('')+'</div>';
     case 'add':return '<div class="addition">'+pieces(a)+'<b>+</b>'+pieces(b,a)+'</div><div class="sum">'+a+' + '+b+' = ?</div>';
-    case 'take':return '<div class="addition">'+pieces(a-b)+'<div class="removed">'+art('prize13')+
-      Array.from({length:b},()=>art('prize11')).join('')+'</div></div><div class="sum">'+a+' − '+b+' = ?</div>';
+    case 'take':return '<div class="addition">'+pieces(a-b)+'<div class="removed">'+(world.id==='site'?art('prize13','cart'):'')+
+      Array.from({length:b},()=>art(world.items[1])).join('')+'</div></div><div class="sum">'+a+' − '+b+' = ?</div>';
     case 'build':return blueprint(ex.project,ex.placed);
     case 'pattern':case 'pictures':return '<div class="pattern">'+pattern.map(i=>type==='pictures'?art(vocabulary[ex.pictures[i]][0]):shape(i)).join('')+'<b>?</b></div>';
     case 'order':case 'pairs':case 'difference':return gameView();
@@ -123,6 +138,8 @@ function promptView(){
 }
 function answersView(){
   const {type,word,answers}=ex;
+  const custom=Activities.options(ex);
+  if(custom!==undefined)return custom;
   if(ex.deck)return '';
   if(type==='pictures'||type==='match')return '<div class="options">'+answers.map(a=>{
     const id=type==='match'?a:ex.pictures[a];
@@ -136,7 +153,7 @@ function answersView(){
 function exercise(){
   const c=t();
   return header(mode<0?c.place:c.subjects[mode])+'<section class="lesson '+ex.type+'">'+dots()+
-    '<div class="request">'+btn('repeat',icon('sound'),'round listen',c.repeat)+'<h1>'+(ex.type==='build'?c.build[ex.project]:c[ex.type])+'</h1></div>'+
+    '<div class="request">'+btn('repeat',icon('sound'),'round listen',c.repeat)+'<h1>'+(ex.prompt?Activities.title(ex):ex.type==='build'?c.build[ex.project]:c[ex.type])+'</h1></div>'+
     '<div class="question">'+promptView()+'</div><div class="response">'+answersView()+'</div>'+
     '<div class="feedback" aria-live="polite"></div></section>';
 }
@@ -146,8 +163,9 @@ function showSuccess(){
   const final=(trip().steps[mode]||0)===4;
   const feedback=app.querySelector('.feedback');
   app.querySelector('.lesson').classList.add('success');
+  if(Activities.names[ex.type])refreshPuzzle();
   let label=good;
-  if(['read','match'].includes(ex.type)){
+  if(['read','match','initial','chunks','spell'].includes(ex.type)){
     label=vocabulary[ex.word][state.lang+1].split('|').map(s=>state.small?s.toLowerCase():s.toUpperCase()).join(' · ');
   }
   feedback.innerHTML='<span>'+icon('check')+label+'</span>'+btn('next',(final?c.finish:c.next)+icon('next'),'primary');
@@ -168,11 +186,13 @@ function win(){
   if(!current.logged[mode]){
     Learning.record(state.learning,ex,state.lang,state.small,world);
     current.logged[mode]={word:ex.word};
-    if(mode===-1&&ex.type==='read')current.pairedWord=ex.word;
+    if(mode===-1&&['read','initial','chunks'].includes(ex.type))current.pairedWord=ex.word;
     save();
   }
   showSuccess();
-  const extra=['write','read','match'].includes(ex.type)?wordAt(ex.word):
+  const extra=['write','read','match','initial','chunks','spell'].includes(ex.type)?wordAt(ex.word):
+    ['compare','size','position','mosaic'].includes(ex.type)?'':
+    ex.type==='twins'?ex.model[0]:ex.type==='collect'?String(ex.target):
     ['pattern','shapes','build'].includes(ex.type)?shapeNames[state.lang][ex.solution]:
     ex.type==='pictures'?wordAt(ex.pictures[ex.solution]):ex.deck?'':String(ex.solution);
   speak(t().yes[ex.n%3]+(extra?' '+extra+'.':''));
@@ -254,8 +274,47 @@ function playCard(i){
   refresh();
   if(type==='difference'||matched.size===deck.length)win();
 }
+function refreshPuzzle(){
+  app.querySelector('.question').innerHTML=promptView();
+  app.querySelector('.response').innerHTML=answersView();
+  for(const used of app.querySelectorAll('.used'))used.disabled=true;
+}
+function gather(i,button){
+  if(solved||ex.type!=='collect')return;
+  if(ex.selected.has(i))ex.selected.delete(i);
+  else ex.selected.add(i);
+  button.setAttribute('aria-pressed',String(ex.selected.has(i)));
+  button.classList.remove('suggest');
+  if(ex.selected.size===ex.target)app.querySelectorAll('.pool .suggest').forEach(el=>el.classList.remove('suggest'));
+  app.querySelector('.feedback').textContent='';
+  speak(String(ex.selected.size));
+}
+function verify(){
+  if(solved||ex.type!=='collect')return;
+  if(ex.selected.size===ex.target){win();return}
+  ex.errors++;
+  const msg=Activities.text(ex.selected.size<ex.target?'need':'remove');
+  app.querySelector('.feedback').textContent=msg;
+  speak(msg);
+  if(ex.errors>=2){
+    const needed=ex.target-ex.selected.size;
+    const pool=app.querySelectorAll('.pool button[aria-pressed="'+(needed<0)+'"]');
+    app.querySelectorAll('.pool .suggest').forEach(el=>el.classList.remove('suggest'));
+    [...pool].slice(0,Math.abs(needed)).forEach(el=>el.classList.add('suggest'));
+  }
+}
 function answer(value,button){
   if(solved)return;
+  const progress=Activities.advance(ex,value);
+  if(progress==='ignore')return;
+  if(progress==='done'){win();return}
+  if(progress==='continue'){
+    misses=0;
+    refreshPuzzle();
+    app.querySelector('.feedback').textContent='';
+    if(ex.type==='spell')speak(ex.tiles[value]);
+    return;
+  }
   if(ex.type==='build'&&value===ex.solution){
     const plan=plans[ex.project];
     ex.placed++;
@@ -270,6 +329,7 @@ function answer(value,button){
   }
   if(value===ex.solution){win();return}
   ex.errors++;
+  if(ex.parts)app.querySelector('.question').innerHTML=promptView();
   button.classList.add('tried');hint();
   if(++misses>=2)app.querySelector('[data-act="answer-'+ex.solution+'"]').classList.add('suggest');
 }
@@ -321,6 +381,7 @@ function render(){
       hint();
     });
     if(ex.type==='build'&&!solved)enableBlockDrag(app,button=>answer(Number(button.dataset.act.split('-')[1]),button));
+    if(ex.type==='position'&&!solved)Activities.enablePositionDrag(app);
     if(solved)showSuccess();
   }
   if(page==='album')dragStickers();
@@ -328,10 +389,11 @@ function render(){
 function begin(){
   solved=false;misses=0;page='exercise';
   const current=trip();
-  ex=lesson(mode,current.steps[mode]||0,current.rounds[mode]||0,world,state.numberLevel,state.learning.skills);
+  ex=lesson(mode,current.steps[mode]||0,current.rounds[mode]||0,world,state.numberLevel,state.learning.skills,current.original?.[mode]);
   const previous=current.logged?.[mode]?.word;
-  const paired=mode===-1&&ex.type==='write'?current.pairedWord:undefined;
+  const paired=mode===-1&&['write','spell'].includes(ex.type)?current.pairedWord:undefined;
   Learning.adapt(state.learning,ex,world,state.lang,state.small,previous??paired,mode===-1);
+  Activities.setup(ex,world,state.lang,state.small);
   prepareGame();
   if(ex.type==='build'){
     ex.placed=0;
@@ -345,8 +407,9 @@ function next(){
   const step=(current.steps[mode]||0)+1;
   current.steps[mode]=step%5;
   delete current.logged[mode];
-  if(mode===-1&&ex.type==='write')delete current.pairedWord;
+  if(mode===-1&&['write','spell'].includes(ex.type))delete current.pairedWord;
   if(step<5){save();begin();return;}
+  if(current.original)delete current.original[mode];
   current.rounds[mode]=(current.rounds[mode]||0)+1;
   current.pending=current.stickers.length<9;
   save();
@@ -392,6 +455,9 @@ document.addEventListener('click',event=>{
       menu.close();
       if(state.lang===i)return;
       state.lang=i;save();
+      if(page==='exercise'&&Activities.literacy.includes(ex.type)){
+        begin();break;
+      }
       if(page==='exercise'&&['read','match','write'].includes(ex.type)&&!solved){
         ex.errors=0;ex.trouble.clear();misses=0;
       }
@@ -419,6 +485,8 @@ document.addEventListener('click',event=>{
       }
       break;
     case 'card':playCard(i);break;
+    case 'gather':gather(i,button);break;
+    case 'verify':verify();break;
     case 'answer':answer(i,button);break;
     case 'next':if(solved)next();break;
     case 'prize':chooseSticker(i);break;

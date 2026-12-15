@@ -52,11 +52,11 @@
 .review-plan{background:#f6f1df;border-radius:.6em;padding:.75em 1em;margin-top:1.1em}
 .review-plan h3{margin:0}
 .numeracy p{margin:.65em 0}
-.numeracy table{border-collapse:collapse;width:100%;font-size:.94em}
-.numeracy th{text-align:left;font-weight:800}
-.numeracy td,.numeracy thead th{text-align:center}
-.numeracy th,.numeracy td{padding:.69em .2em;border-bottom:1px solid #e9dcc4}
-.numeracy thead th{font-size:.88em;color:#526465}
+.report table{border-collapse:collapse;width:100%;font-size:.94em;margin-top:1em}
+.report th{text-align:left;font-weight:800}
+.report td,.report thead th{text-align:center}
+.report th,.report td{padding:.69em .2em;border-bottom:1px solid #e9dcc4}
+.report thead th{font-size:.88em;color:#526465}
 .numeracy small,.history small{display:block}
 .history,.storage{margin-top:1em}
 .history h2{margin-bottom:.55em}

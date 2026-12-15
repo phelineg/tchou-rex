@@ -1,7 +1,7 @@
 const prefix='tchou-rex-'+self.registration.scope+'-';
-const cacheName=prefix+'4';
+const cacheName=prefix+'5';
 const files=['./','index.html','manifest.webmanifest','styles.css','lessons.js','worlds.js','trace.js','build.js','app.js',
-  'learning.js','parents.js','parents.css',
+  'learning.js','parents.js','parents.css','activities.js','activities.css',
   ...['site','castle','valley','port','airport','forest','farm','space','map'].map(name=>'assets/'+name+'.webp'),
   ...Array.from({length:81},(_,i)=>'assets/prize'+i+'.webp'),
   ...['station.webp','nunito.woff2','fraunces.woff2','lilita-one.woff2','rex180.png','rex192.png','rex512.png',

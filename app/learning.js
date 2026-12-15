@@ -2,7 +2,7 @@
 // A single local profile. Sequences count completed exercises, never elapsed screen time.
 const Learning=(()=>{
   const day=86400000;
-  const skills=['count','add','take','order','shapes','pattern','build','pairs','difference'];
+  const skills=['count','add','take','order','shapes','pattern','build','pairs','difference',...Activities.shared];
   const skillFor=type=>({match:'read',pictures:'pattern'})[type]||type;
   function create(){
     return {total:0,skills:{},recent:[],languages:languages.map(()=>({read:{},write:{},letters:{}}))};
@@ -33,11 +33,14 @@ const Learning=(()=>{
     const assisted=exercise.errors>0;
     const language=profile.languages[lang];
     const entry={skill,lang,assisted,place:destination.id,time:now};
-    if(skill==='read'||skill==='write'){
+    const literacy=Activities.literacy.includes(skill);
+    if(skill==='read'||skill==='write'||literacy){
       const word=vocabulary[exercise.word][lang+1].replaceAll('|','').toLowerCase();
       entry.word=exercise.word;
       entry.small=small;
-      mark(language[skill],word,assisted,seq,now);
+      // Only a single letter is displayed in a case-matching question.
+      mark(language[skill]??={},skill==='twins'?word[0]:word,assisted,seq,now);
+      if(literacy)advance(language.activities??={},skill,exercise,seq,now);
       if(skill==='write'){
         // A repeated letter in one word counts once. Help on R shouldn't count against A.
         for(const letter of new Set(small?word:word.toUpperCase())){
@@ -45,20 +48,25 @@ const Learning=(()=>{
         }
       }
     }else{
-      const row=mark(profile.skills,skill,assisted,seq,now);
-      row.level??=exercise.level;
-      if(exercise.errors>=2)row.level=Math.max(0,row.level-1);
-      else if(row.streak&&row.streak%3===0)row.level=Math.min(2,row.level+1);
+      const row=advance(profile.skills,skill,exercise,seq,now);
       const upper=skill==='count'?exercise.count:skill==='add'?exercise.solution:
-        skill==='take'?exercise.a:skill==='order'?exercise.deck.length:0;
+        skill==='take'?exercise.a:skill==='order'?exercise.deck.length:
+        skill==='collect'||skill==='line'?exercise.target:0;
       if(upper&&!assisted)row.best=Math.max(upper,row.best||0);
-      if(skill==='count'||skill==='order')entry.detail=String(upper);
+      if(['count','order','line','collect'].includes(skill))entry.detail=String(upper);
       if(skill==='add'||skill==='take'){
         entry.detail=exercise.a+(skill==='add'?' + ':' − ')+exercise.b+' = '+exercise.solution;
       }
     }
     profile.recent.unshift(entry);
     profile.recent.length=Math.min(12,profile.recent.length);
+  }
+  function advance(table,skill,exercise,seq,now){
+    const row=mark(table,skill,exercise.errors>0,seq,now);
+    row.level??=exercise.level;
+    if(exercise.errors>=2)row.level=Math.max(0,row.level-1);
+    else if(row.streak&&row.streak%3===0)row.level=Math.min(2,row.level+1);
+    return row;
   }
 
   // Keep the destination's pictures and ordinary order as tie breakers. Every
@@ -71,12 +79,13 @@ const Learning=(()=>{
     for(let i=0;i<size;i++){
       const index=offset+(exercise.word-offset+i)%size;
       const word=vocabulary[index][lang+1].replaceAll('|','').toLowerCase();
-      const row=language[skill][word];
+      if(!Activities.eligible(exercise,vocabulary[index][lang+1]))continue;
+      const row=language[skill]?.[skill==='twins'?word[0]:word];
       const ready=due(row,profile.total,now);
       const newWord=!row;
       let rank=newWord?4:ready?(row.streak===0?8:row.streak<3?6:5):0;
       if(newWord && exercise.n%3===2)rank=12;
-      if((skill==='write'||guided)&&(newWord||ready)){
+      if((skill==='write'||skill==='spell'||guided)&&(newWord||ready)){
         const letters=small?word:word.toUpperCase();
         if([...letters].some(ch=>stage(language.letters[ch])==='review'))rank+=3;
       }
@@ -89,9 +98,15 @@ const Learning=(()=>{
     const skill=skillFor(exercise.type);
     exercise.trouble=new Set();
     exercise.errors=0;
-    if(skill!=='read'&&skill!=='write')return;
+    const literacy=Activities.literacy.includes(skill);
+    if(literacy)exercise.level=profile.languages[lang].activities?.[skill]?.level||0;
+    if(guided&&skill==='initial'){
+      // The next activity spells this same word using individual tiles.
+      exercise.maxLetters=5+(profile.languages[lang].activities?.spell?.level||0);
+    }
+    if(skill!=='read'&&skill!=='write'&&!literacy)return;
     const {offset,size}=destination;
-    const word=pairedWord>=offset&&pairedWord<offset+size?pairedWord:
+    const word=pairedWord>=offset&&pairedWord<offset+size&&Activities.eligible(exercise,vocabulary[pairedWord][lang+1])?pairedWord:
       selectWord(profile,exercise,destination,lang,small,Date.now(),guided);
     // Rotate the distractors with the target so all three remain different.
     const delta=word-exercise.word;

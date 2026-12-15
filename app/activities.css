@@ -1,0 +1,63 @@
+.lesson .sample{height:min(22svh,23vw)}
+.big-letter,.target-count{font:800 min(17svh,22vw)/1.1 Nunito}
+.big-letter{padding:.12em .48em;background:#f8ecd5;border:2px solid #e4c59d;border-radius:.2em}
+.letter-strip,.assembly,.number-line,.mosaic-pair{display:flex;align-items:center;justify-content:center;gap:.22em}
+.letter-strip,.number-line{font-size:min(6.5vw,9svh)}
+.letter-strip{gap:.1em}
+.slot{display:grid;place-items:center;min-width:1.35em;height:1.4em;background:#fff9ed;border:.06em dashed #c9ab7f;border-radius:.22em;color:#86653c}
+.slot.current,.initial:not(.success) .slot{background:#ffedc8;border-color:#c27d29;color:#885c21}
+.slot.filled{background:#e5efdb;border-color:#73a074;color:#3d6939;border-style:solid}
+.number-line .slot{width:2.08em;height:2em;border-width:.05em}
+.number-line .slot:not(.current,.filled){color:inherit;background:var(--paper),#f7e7c7;border-style:solid}
+.assembly{font-size:min(calc(60vw / var(--units)),7svh)}
+.assembly .slot{color:#987c53;padding:0 .19em;min-width:1.25em}
+.assembly .slot.filled{color:#376336}
+.spell .options,.chunks .options{gap:min(1.6vw,1.1rem);flex-wrap:wrap}
+.spell .option,.chunks .option{min-width:max(46px,min(11vw,12svh));min-height:max(56px,12svh);font-size:min(5.2vw,6.6svh);padding:.3em}
+.chunks .option{min-width:14vw}
+.option.used{opacity:.16;box-shadow:none;outline:none}
+.compare .question,.size .question{display:none}
+.compare .option,.size .option{width:30%;height:min(33svh,30vw);padding:.5vw}
+.pile{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:.2vw}
+.pile img{width:min(8.4vw,9svh);height:min(8.4vw,9svh)}
+.size .option span{width:100%;display:flex;align-items:center;justify-content:center}
+.size .option .sample{height:100%;width:100%}
+.target-count{font-size:min(9svh,13vw)}
+.pool,.mosaic-grid{display:grid;grid-template-columns:repeat(var(--columns),1fr);gap:min(1.25vw,1.6svh)}
+.pool button{position:relative;width:min(15.7vw,13svh);height:min(15.7vw,13svh);padding:.35rem;border:.15rem solid #edd7b7;background:var(--paper),#fffaf0;border-radius:.88em;opacity:1}
+.pool button img{width:100%;height:100%}
+.pool button b{display:none}
+.pool button[aria-pressed=true]{background:#e1f0db;border-color:#56834e}
+.pool button[aria-pressed=true] b{display:grid;position:absolute;top:-.28em;right:-.28em;padding:.22em;border-radius:50%;background:#477544;color:white}
+.pool .suggest{outline:3px dashed #c68421;outline-offset:3px}
+.verify{font-size:1.65rem;min-width:5em;padding:.42em}
+.success .verify,.success .moving-piece{display:none}
+.position-board{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2svh}
+.position-board .option,.centre-star{width:min(20vw,13svh);height:min(20vw,13svh);min-height:0;min-width:0}
+.position-board .option{padding:.12em;box-shadow:none;border-width:.07em}
+.position-board .option img,.moving-piece img{width:100%;height:100%}
+.centre-star{grid-area:2/2}
+.above{grid-area:1/2}
+.below{grid-area:3/2}
+.left{grid-area:2/1}
+.right{grid-area:2/3}
+.moving-piece{width:min(14vw,10svh);height:min(14vw,10svh);margin:auto;touch-action:none;cursor:grab;position:relative;z-index:2}
+.moving-piece:active{cursor:grabbing}
+.position-board .over{background:#ffefbd;border-color:#ab7226}
+.mosaic-pair{gap:2vw}
+.mosaic-pair>.icon{font-size:2rem;color:#ae8556}
+.mosaic-grid{background:var(--paper),#f1dfbf;padding:min(1.4vw,1.6svh);border-radius:.9em;gap:min(.95vw,1svh)}
+.mosaic-grid .slot{width:min(11vw,9svh);height:min(11vw,9svh);border:0;border-radius:.5em}
+.mosaic-grid .current{outline:.2em solid #c3792d}
+.mosaic-grid .shape{width:74%;height:74%}
+.mosaic .option{min-height:12svh;padding:.3em}
+.mosaic .option .shape{width:min(10vw,8svh);height:min(10vw,8svh)}
+.take .removed{position:relative}
+.take .removed:not(:has(.cart)):after{content:'';position:absolute;inset:50% 0 auto 4%;height:4px;background:#b4422e;transform:rotate(-12deg);border-radius:1em}
+@media(max-width:600px){
+ .lesson .sample{height:19svh}
+ .assembly{font-size:min(calc(59vw / var(--units)),6svh)}
+ .spell .option,.chunks .option{font-size:6.4vw;min-height:9svh}
+ .mosaic-pair>.icon{font-size:1.3rem}
+ .compare .option,.size .option{height:34vw}
+}
