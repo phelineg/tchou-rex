@@ -1,15 +1,29 @@
 'use strict';
 const navigation = [
-  {where:'Où allons-nous ?',map:'Destinations',pages:'Choisis une page',done:'Cette page est complète !',
+  {where:'Où allons-nous ?',map:'Carte',pages:'Choisis une page',done:'Cette page est complète !',
    pairs:'Retrouve les paires.', order:'Touche les nombres dans l’ordre.', pictures:'Quelle image vient après ?',
    difference:'Trouve l’intrus.', match:'Trouve la bonne image.',card:'Carte'},
-  {where:'Vart ska vi åka?',map:'Resmål',pages:'Välj en sida',done:'Sidan är full!',
+  {where:'Vart ska vi åka?',map:'Karta',pages:'Välj en sida',done:'Sidan är full!',
    pairs:'Hitta paren.', order:'Tryck på talen i rätt ordning.', pictures:'Vilken bild kommer sedan?',
    difference:'Vilken är annorlunda?', match:'Hitta rätt bild.',card:'Kort'},
-  {where:'Where shall we go?',map:'Destinations',pages:'Choose a page',done:'This page is complete!',
+  {where:'Where shall we go?',map:'Map',pages:'Choose a page',done:'This page is complete!',
    pairs:'Find the pairs.', order:'Tap the numbers in order.', pictures:'Which picture comes next?',
    difference:'Find the odd one out.', match:'Find the right picture.',card:'Card'}
 ];
+
+// Marker centres as percentages of the two paintings. Keep the album order
+// independent of geography so a new illustration never changes a saved trip.
+const locations={
+  station:{art:'toy5',wide:[46,53],tall:[60,51]},
+  site:{art:'prize3',wide:[37,85],tall:[32,59]},
+  castle:{art:'prize25',wide:[43,13],tall:[47,21]},
+  valley:{art:'prize1',wide:[20,16],tall:[23,14]},
+  port:{art:'prize4',wide:[89,71],tall:[86,77]},
+  airport:{art:'prize2',wide:[76,33],tall:[85,38]},
+  forest:{art:'prize55',wide:[25,41],tall:[13,44]},
+  farm:{art:'prize66',wide:[12,85],tall:[13,80]},
+  space:{art:'prize76',wide:[71,12],tall:[69,11]}
+};
 
 // The order of each word list follows the illustration sheet. Keep IDs stable for saved albums.
 const worlds = [

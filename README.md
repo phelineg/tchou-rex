@@ -2,7 +2,9 @@
 
 [Play Tchou-Rex](https://phelineg.github.io/tchou-rex/)
 
-Choose an illustrated destination to play in French, Swedish or British English. The station, building site, castle, dinosaur valley, harbour, airport, forest, farm and space are all available from the start. Tap the folded map to switch destinations. A small play symbol marks a guided trip in progress.
+Tap a circle on the map to play in French, Swedish or British English. The station, building site, castle, dinosaur valley, harbour, airport, forest, farm and space are all available from the start. The Gaulish village, town, garage and underwater world are scenery for future adventures.
+
+Tap the folded map (**Carte**, **Karta** or **Map**) to switch destinations. A small play symbol marks a guided trip in progress. A little book marks a sticker waiting to be chosen. Turn the iPad to see the map in landscape or portrait.
 
 At a destination, tap the dinosaur for a greeting, the red button for a five-activity trip, or a wooden tile for five practice tasks. A completed set earns a choice of stickers until all nine on that destination's page are collected. Tap a sticker to hear its name or drag it to move it. Open the album from the main menu to see all nine pages and their sticker counts.
 
@@ -39,7 +41,7 @@ At the building site, try **Logique** to assemble the castle, house and lorry. T
 
 ## Parent zone and adaptive practice
 
-On the destinations screen, tap the padlock at the top right and solve the addition question. Use the three language tabs to review word recognition, tracing, and uppercase and lowercase letters. These tabs leave the child's chosen language unchanged. Expand either word total to see the words attempted. The totals count familiar items out of the vocabulary and letters available in each language.
+On the map, tap the padlock at the top right and solve the addition question. Use the three language tabs to review word recognition, tracing, and uppercase and lowercase letters. These tabs leave the child's chosen language unchanged. Expand either word total to see the words attempted. The totals count familiar items out of the vocabulary and letters available in each language.
 
 - Three consecutive successes without retries turn an item green. Tracing measures how closely a finger follows the guides. It does not assess independent handwriting.
 - A word that needed another attempt returns sooner. Spacing increases with success, using completed activities and time since practice. A difficult letter can influence the next word in another destination. Guided trips keep reading and tracing paired.
@@ -89,6 +91,6 @@ The browser stores the language, sound and letter case preferences, completed st
 - Pushing to `main` publishes the contents of the `app` folder via GitHub Actions.
 - Destination data and translations are in `app/worlds.js`. The two original lessons and the activity generator are in `app/lessons.js`. Letter paths are in `app/trace.js`. Tracing checks 80% centreline coverage per letter, including at least 55% of each component. It accepts strokes in any order.
 - Update the cache version in `app/worker.js` whenever changing a release and add new assets to its list. Reopen after closing earlier instances to pick up a waiting service worker.
-- The tests need Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs`, `node tests/activities.cjs`, `node tests/missions.cjs`, `node tests/parents.cjs` and `node tests/family.cjs`. Each uses an isolated browser context and saves screenshots under `.qa`. Reset and restore tests use disposable data.
+- The tests need Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/map.cjs`, `node tests/play.cjs`, `node tests/activities.cjs`, `node tests/missions.cjs`, `node tests/parents.cjs` and `node tests/family.cjs`. Each uses an isolated browser context and saves screenshots under `.qa`. Reset and restore tests use disposable data.
 
 The nine destinations contain 86 illustrated vocabulary entries and 81 collectible stickers. Each saves its own progress and sticker positions. The original two destinations retain their storage layout from earlier releases.

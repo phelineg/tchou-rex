@@ -73,12 +73,27 @@ const icon=id=>'<svg aria-hidden="true" viewBox="0 0 24 24" class="icon">'+icons
 const btn=(action,body,cls='',label='')=>'<button type="button" class="'+cls+'" data-act="'+action+'"'+(label?' aria-label="'+label+'"':'')+'>'+body+'</button>';
 const flag=i=>'<span aria-hidden="true" class="flag f'+i+'"></span>';
 function atlas(){
-  const c=t(),book=page==='pages';
-  return header()+'<section class="atlas-body"><h1>'+art(book?'toy4':'map')+(book?c.pages:c.where)+'</h1>'+
+  const c=t();
+  if(page==='atlas'){
+    const pins=worlds.map((w,i)=>{
+      const {art:picture,wide,tall}=locations[w.id];
+      const progress=trip(w);
+      const badge=progress.pending?art('toy4'):progress.steps[-1]?icon('play'):'';
+      const name=w.names[state.lang];
+      const label=badge?name+' · '+(progress.pending?c.album:c.resume):name;
+      return `<button type="button" class="map-stop" data-act="place-${i}" aria-label="${label}"
+        style="--x:${wide[0]}%;--y:${wide[1]}%;--tx:${tall[0]}%;--ty:${tall[1]}%">
+        ${art(picture,'stop-art')}<span class="stop-name">${name}</span>
+        ${badge?'<span class="stop-badge">'+badge+'</span>':''}</button>`;
+    }).join('');
+    return header()+'<nav class="world-map" aria-label="'+c.map+'">'+
+      '<picture><source media="(max-aspect-ratio:1/1)" srcset="assets/atlas-tall.webp">'+
+      '<img src="assets/atlas-wide.webp" alt="" draggable="false" fetchpriority="high"></picture>'+pins+'</nav>';
+  }
+  return header()+'<section class="atlas-body"><h1>'+art('toy4')+c.pages+'</h1>'+
     '<nav class="places">'+worlds.map((w,i)=>{
       const progress=trip(w);
-      const marker=book?'<small>'+progress.stickers.length+' / 9</small>':
-        progress.pending?art('toy4','earned'):progress.steps[-1]?'<small>'+icon('play')+'</small>':'';
+      const marker='<small>'+progress.stickers.length+' / 9</small>';
       return btn('place-'+i,'<span class="postcard">'+art(w.id)+'</span><span class="caption">'+w.names[state.lang]+marker+'</span>','destination');
     }).join('')+'</nav></section>';
 }
@@ -87,9 +102,10 @@ function header(title=''){
   const main=page==='atlas'||page==='home';
   const left=main?'<div class="brand">'+art('toy5')+'<span>Tchou<span>-Rex</span></span></div>':
     btn(page==='pages'?'atlas':'home',icon('back'),'round',c.back)+'<h2>'+title+'</h2>';
-  const tabs=page==='home'||page==='album'?btn(page==='album'?'pages':'atlas',art('map')+'<span>'+c.map+'</span>'+icon('down'),'journal map',c.map):'';
+  const tabs=page==='atlas'?'<h1>'+c.where+'</h1>':
+    page==='home'||page==='album'?btn('atlas',art('map')+'<span>'+c.map+'</span>','journal map',c.map):'';
   return '<header>'+left+tabs+'<div class="tools">'+
-    (main?btn(page==='atlas'?'pages':'album',art('toy4')+'<span>'+c.album+'</span>','journal',c.album):'')+
+    (main||page==='album'?btn(page==='home'?'album':'pages',art('toy4')+'<span>'+c.album+'</span>','journal',c.album):'')+
     btn('sound',icon(state.sound?'sound':'silent'),'round',state.sound?c.mute:c.voice)+
     btn('language',flag(state.lang)+icon('down'),'lang',c.language)+
     (page==='atlas'?btn('parents',icon('lock'),'round parent-entry',Parents.title()):'')+'</div></header>';
