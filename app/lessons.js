@@ -133,11 +133,11 @@ function activity(mode,step,round,world,original){
     ]);
   }
 }
-function lesson(mode,step,round,world,legacyLevel=0,skills={},original=false) {
+function lesson(mode,step,round,world,legacyLevel=0,skills={},original=false,manual=-1) {
   const site=world.id==='site';
   const type=activity(mode,step,round,world,original);
   const numeric=['count','add','take','order'].includes(type);
-  const level=skills[Learning.skillFor(type)]?.level??(numeric?legacyLevel:0);
+  const level=manual>=0?manual:skills[Learning.skillFor(type)]?.level??(numeric?legacyLevel:0);
   const n = mode===-1 ? round : round*5+step;
   const project=world.id==='castle'?0:(mode===3?round+Math.floor(step/2):round)%3;
   const {offset,size}=world;

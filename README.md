@@ -8,7 +8,7 @@ At a destination, tap the dinosaur for a greeting, the red button for a five-act
 
 ## Destination challenges
 
-Open a destination and tap the green tile with a gold star. Each game has its own five-puzzle set, three adaptive levels and a row in the parent report. A completed set earns the usual destination sticker while space remains in the album.
+Open a destination and tap the green tile with a gold star. Each game has its own set, three adaptive levels and a row in the parent report. A completed set earns the usual destination sticker while space remains in the album.
 
 | Destination | How to play |
 | --- | --- |
@@ -24,7 +24,7 @@ Open a destination and tap the green tile with a gold star. Each game has its ow
 
 ## Practice activities
 
-The four wooden tiles rotate activities in sets of five. Each destination uses its own illustrations. A set already in progress when upgrading keeps its original exercises until the next sticker.
+The four wooden tiles rotate activities in sets of five by default. Each destination uses its own illustrations.
 
 | Tile | Activities |
 | --- | --- |
@@ -45,7 +45,21 @@ On the destinations screen, tap the padlock at the top right and solve the addit
 - A word that needed another attempt returns sooner. Spacing increases with success, using completed activities and time since practice. A difficult letter can influence the next word in another destination. Guided trips keep reading and tracing paired.
 - Counting, addition, subtraction and number order adapt separately across languages. Three first-try successes move each skill up a level. Two retries in a single exercise move it down one level. Some puzzles also gain more cards or more complex patterns. Everyone earns the same stickers.
 - The new language activities have separate results for each language. Word-building guides fade with practice and reappear after a retry. Number sequences can reach 30, and mosaics grow from four to nine spaces.
-- The report includes shared maths and logic results and the last 12 completed exercises. Older saves keep their sets and stickers. Detailed results start with this update.
+- The report includes shared maths and logic results, the last 12 completed exercises and an idea for practising together away from the screen.
+
+### Settings and favourite words
+
+In **Réglages** (Settings), choose automatic difficulty or fix a level for activities with three difficulty levels. Choose uppercase or lowercase print, enable subjects and select three, five or seven exercises per set. Keep at least one of the four core subjects enabled for guided trips. The length changes for new sets. Sets with recorded progress keep their length.
+
+Select a voice for each language and preview the speech speed. The app falls back to an available voice if the chosen one is missing. Voice availability depends on the device.
+
+In **Mes mots** (My words), choose a language and add up to 100 words or names per language. Each entry can contain up to 12 characters with supported letters, spaces, hyphens and apostrophes. Use the **Mes mots** button beside the practice heading in any destination for matching and tracing. The button appears when the current language has words and reading or writing is enabled. Removing a personal word clears its detailed history while keeping overall exercise totals and earned stickers.
+
+### Backup and restore
+
+1. Open **Sauvegarde** (Backup), tap **Exporter une copie**, and save the JSON file in Files. This unencrypted file includes personal words, learning records, settings, sticker positions and set progress. Keep it private.
+2. To restore on this or another device, open Tchou-Rex in the installation you want to use. Choose **Sauvegarde → Choisir un fichier** and select that file.
+3. Check the date and counts. Restoring replaces the current local save. Export it first if you want to keep it. Tap **Remplacer les données** and enter the displayed code to confirm. A cancelled restore or an invalid file leaves the current save unchanged.
 
 To clear a test run, scroll to **Tout réinitialiser** (Reset everything), enter the four-digit number shown and confirm. This permanently deletes all Tchou-Rex learning records, trip progress, stickers and preferences in this installation. It leaves the offline files and other browser data in place.
 
@@ -75,6 +89,6 @@ The browser stores the language, sound and letter case preferences, completed st
 - Pushing to `main` publishes the contents of the `app` folder via GitHub Actions.
 - Destination data and translations are in `app/worlds.js`. The two original lessons and the activity generator are in `app/lessons.js`. Letter paths are in `app/trace.js`. Tracing checks 80% centreline coverage per letter, including at least 55% of each component. It accepts strokes in any order.
 - Update the cache version in `app/worker.js` whenever changing a release and add new assets to its list. Reopen after closing earlier instances to pick up a waiting service worker.
-- The tests need Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs`, `node tests/activities.cjs`, `node tests/missions.cjs` and `node tests/parents.cjs`. Each uses an isolated browser context and saves screenshots under `.qa`. The last test resets only disposable data.
+- The tests need Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs`, `node tests/activities.cjs`, `node tests/missions.cjs`, `node tests/parents.cjs` and `node tests/family.cjs`. Each uses an isolated browser context and saves screenshots under `.qa`. Reset and restore tests use disposable data.
 
 The nine destinations contain 86 illustrated vocabulary entries and 81 collectible stickers. Each saves its own progress and sticker positions. The original two destinations retain their storage layout from earlier releases.

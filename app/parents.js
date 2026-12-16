@@ -56,20 +56,23 @@ const Parents=(()=>{
   const title=()=>c().title;
   const dialog=document.querySelector('#adult');
   let selected=0;
-  const challenge=destructive=>{
+  const challenge=(destructive,backup,onEnter)=>{
     const d=c();
+    const heading=backup?Family.tr('restore'):destructive?d.sure:d.title;
+    const warning=backup?Family.tr('warning'):d.warning;
+    const submit=backup?Family.tr('replace'):destructive?d.erase:d.enter;
     const a=12+Math.floor(Math.random()*28),b=13+Math.floor(Math.random()*26);
     const answer=destructive?String(1000+Math.floor(Math.random()*9000)):String(a+b);
     dialog.innerHTML=`<form autocomplete="off">
-      <h2 id="gate-title">${destructive?d.sure:d.title}</h2>
-      ${destructive?'<p>'+d.warning+'</p>':''}
+      <h2 id="gate-title">${heading}</h2>
+      ${destructive?'<p>'+warning+'</p>':''}
       <label for="adult-answer">${destructive?d.confirm:d.gate}
         <strong class="question-code">${destructive?answer:a+' + '+b+' = ?'}</strong>
       </label>
       <input id="adult-answer" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" required>
       <small role="alert"></small>
       <div class="confirm-actions"><button type="button" class="cancel">${d.cancel}</button>
-      <button type="submit" class="${destructive?'danger':'primary'}">${destructive?d.erase:d.enter}</button></div></form>`;
+      <button type="submit" class="${destructive?'danger':'primary'}">${submit}</button></div></form>`;
     const form=dialog.querySelector('form'),input=form.querySelector('input'),error=form.querySelector('small');
     form.querySelector('.cancel').onclick=()=>dialog.close();
     form.onsubmit=e=>{
@@ -79,20 +82,28 @@ const Parents=(()=>{
       }
       if(destructive){
         if(page!=='parents')return;
-        try{localStorage.removeItem(key)}catch{error.textContent=d.error;return;}
-        state=freshState();world=worlds[0];mode=-1;ex=undefined;solved=false;misses=0;
-        page='atlas';notice(d.done);
+        if(backup){
+          try{Backup.restore(backup)}catch{error.textContent=t().saveError;return}
+          notice(Family.tr('restored'));
+        }else{
+          try{localStorage.removeItem(key)}catch{error.textContent=d.error;return;}
+          state=freshState();world=worlds[0];mode=-1;ex=undefined;solved=false;misses=0;
+          notice(d.done);
+        }
+        hush();Family.reset();page='atlas';
       }else{
+        Family.reset();
         selected=state.lang;
         page='parents';
       }
       dialog.close();render();
+      if(onEnter)onEnter();
     };
     dialog.showModal();input.focus();
   };
   function lock(){
     if(dialog.open)dialog.close();
-    if(page==='parents'){page='atlas';render();}
+    if(page==='parents'){hush();Family.reset();page='atlas';render();}
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
   window.addEventListener('pagehide',lock);
@@ -100,9 +111,10 @@ const Parents=(()=>{
   const tag=(word,row)=>'<span class="tag '+Learning.stage(row)+'">'+word+'</span>';
   function languageReport(){
     const d=c(),p=state.learning.languages[selected];
-    const alphabet=[...new Set(vocabulary.flatMap(v=>[...v[selected+1].replace(/[| ]/g,'').toUpperCase()]))]
+    const allWords=new Set([...vocabulary.map(v=>v[selected+1].replaceAll('|','').toLowerCase()),
+      ...state.options.words[selected].map(s=>s.toLowerCase())]);
+    const alphabet=[...new Set([...allWords].flatMap(w=>[...w.replace(/[- ']/g,'').toUpperCase()]))]
       .sort((a,b)=>a.localeCompare(b,languages[selected]));
-    const allWords=new Set(vocabulary.map(v=>v[selected+1].replaceAll('|','').toLowerCase()));
     const skills=[['read',d.words],['write',d.writing]];
     const letters=[d.upper,d.lower].map((heading,i)=>{
       const chars=i?alphabet.map(x=>x.toLowerCase()):alphabet;
@@ -134,6 +146,7 @@ const Parents=(()=>{
       ${letters}
       ${skillTable(Activities.literacy,p.activities||{})}
       <div class="review-plan"><h3>${d.due}</h3>${review.join('')||'<p>'+d.noReview+'</p>'}</div>
+      ${Family.suggestion(selected)}
     </section>`;
   }
   function skillTable(skills,records){
@@ -141,8 +154,10 @@ const Parents=(()=>{
     return `<table><thead><tr><th></th><th>${d.total}</th><th>${d.first}</th></tr></thead><tbody>${
         skills.map(skill=>{
           const row=records[skill];
-          const level=Missions.names[skill]&&row?'<small>'+['Niveau','Nivå','Level'][state.lang]+' '+(row.level+1)+' / 3</small>':'';
-          return '<tr><th scope="row">'+label(skill)+level+(row?.best?'<small>'+d.up+' '+row.best+'</small>':'')+
+          const level=Missions.names[skill]&&row?'<small>'+['Niveau','Nivå','Level'][state.lang]+' '+((state.options.level>=0?state.options.level:row.level)+1)+' / 3</small>':'';
+          const stage=Learning.stage(row);
+          const progress=row?'<span class="skill-stage '+stage+'">'+d[stage]+'</span>':'';
+          return '<tr><th scope="row">'+label(skill)+progress+level+(row?.best?'<small>'+d.up+' '+row.best+'</small>':'')+
             '</th><td>'+(row?.total||'–')+'</td><td>'+(row?.total?row.clean:'–')+'</td></tr>';
         }).join('')}</tbody></table>`;
   }
@@ -158,7 +173,7 @@ const Parents=(()=>{
         const w=worlds.find(x=>x.id===entry.place);
         const date=new Date(entry.time);
         const when=date.toDateString()===new Date().toDateString()?d.today:date.toLocaleDateString(languages[state.lang],{day:'numeric',month:'short'});
-        const word=vocabulary[entry.word]?.[entry.lang+1].replaceAll('|','');
+        const word=entry.personal||vocabulary[entry.word]?.[entry.lang+1].replaceAll('|','');
         const detail=entry.skill==='twins'?word[0].toUpperCase()+' / '+word[0].toLowerCase():
           word?(entry.small?word.toLowerCase():word.toUpperCase()):entry.detail;
         return '<div class="recent-row">'+flag(entry.lang)+'<div>'+label(entry.skill)+(detail?' · '+detail:'')+
@@ -167,18 +182,21 @@ const Parents=(()=>{
   }
   function view(){
     const d=c();
+    const top=`<header>${btn('atlas',icon('back'),'round',t().back)}<h2>${d.title}</h2><small>${d.local}</small></header>
+      <div class="report">${Family.nav()}`;
+    const erase=`<section class="panel storage"><div><h2>${d.data}</h2><p>${d.warning}</p></div>${btn('erase',d.reset,'danger')}</section>`;
+    if(Family.tab)return top+Family.view(d)+(Family.tab===3?erase:'')+'</div>';
     const sets=worlds.reduce((sum,w)=>sum+Object.values(trip(w).rounds).reduce((a,b)=>a+b,0),0);
     const count=worlds.reduce((sum,w)=>sum+trip(w).stickers.length,0);
     const metrics=[[d.exercises,state.learning.total,'toy1'],[d.sets,sets,'toy5'],[d.stickers,count,'toy4']];
-    return `<header>${btn('atlas',icon('back'),'round',t().back)}<h2>${d.title}</h2><small>${d.local}</small></header>
-      <div class="report"><h1>${d.heading}</h1>
+    return top+`<h1>${d.heading}</h1>
       <div class="metrics">${metrics.map(([title,n,img])=>'<div>'+art(img)+'<span><b>'+n+'</b>'+title+'</span></div>').join('')}</div>
       <details class="method"><summary>${d.method}</summary><p>${d.note}</p><p>${d.scope}</p></details>
       <div class="columns">${languageReport()}${skillsReport()}</div>
       <section class="panel mission-report"><h2>${art('map')}${['Défis des destinations','Utmaningar på resmålen','Destination challenges'][state.lang]}</h2>
         ${skillTable(Missions.kinds,state.learning.skills)}</section>
       ${history()}
-      <section class="panel storage"><div><h2>${d.data}</h2><p>${d.warning}</p></div>${btn('erase',d.reset,'danger')}</section>
+      ${erase}
       </div>`;
   }
   function change(index){
@@ -186,5 +204,5 @@ const Parents=(()=>{
     app.querySelector('.literacy').outerHTML=languageReport();
     app.querySelector('[data-act="profile-'+index+'"]').focus({preventScroll:true});
   }
-  return {view,title,change,open:()=>challenge(false),confirmReset:()=>challenge(true)};
+  return {view,title,change,open:onEnter=>challenge(false,null,onEnter),confirmReset:()=>challenge(true),confirmRestore:data=>challenge(true,data)};
 })();

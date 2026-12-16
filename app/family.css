@@ -1,0 +1,73 @@
+.family-nav{background:var(--paper),#f1e4ca;border-radius:1em;padding:.28em;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25em;margin:.2em 0 1.25em}
+.family-nav button{min-height:46px;font-size:1em;padding:.5em .2em;border-radius:.78em;color:#52605c}
+.family-nav button[aria-pressed=true]{background:#fffcf2;box-shadow:0 2px 6px #86552a28;color:var(--ink)}
+.family-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em}
+.report .settings-note{margin-bottom:1em}
+.report .prefs h2{margin-bottom:.55em}
+.report .prefs p{margin:.65em 0 1em}
+.prefs h3{margin:1em 0 .45em}
+.prefs :is(input,select){font:inherit;color:var(--ink);accent-color:#416852;min-width:0}
+.prefs select,.prefs input[type=text]{min-height:46px;border:1px solid #d5b484;background:#fffaf0;border-radius:.65em;padding:.5em .65em;max-width:100%;font-size:max(16px,.96em)}
+.prefs input[type=text]{user-select:text;-webkit-user-select:text}
+.prefs :is(input,select):focus-visible{outline:3px solid #638567;outline-offset:2px}
+.pref-field{display:flex;align-items:center;justify-content:space-between;gap:.55em;margin:.8em 0}
+.pref-field select{width:53%}
+.subjects{display:flex;flex-wrap:wrap;gap:.5em}
+.subjects label{background:#f6eedb;border:1px solid #e8d5b6;padding:.5em .7em;border-radius:.7em;min-height:46px;display:inline-flex;align-items:center;gap:.4em;cursor:pointer}
+.subjects label:has(:checked){background:#e8f0db;border-color:#acc395}
+.subjects input{width:1.27em;height:1.27em;margin:0}
+.speed{display:block}
+.speed output{float:right;color:#456a48}
+.speed input{width:100%;min-height:42px}
+.voice-row{display:flex;align-items:flex-end;gap:.6em;border-top:1px solid #e9dac3;padding:.85em 0}
+.voice-row label{flex:1;min-width:0}
+.voice-row .flag{display:inline-block;width:1.5em;margin-right:.5em}
+.voice-row select{display:block;width:100%;margin-top:.32em}
+.family-button{min-height:46px;min-width:46px;background:#f8edd6;border:1px solid #d8bc8d;border-radius:.85em;font-size:.95em;padding:.55em .85em;box-shadow:0 2px 0 #e5cea6}
+.family-button.accent{background:#42694e;color:white;border-color:#43654a;box-shadow:0 2px 0 #2c4935}
+.family-button.destructive{color:#95392d;background:#fff2e8;border-color:#d8aa93}
+.family-button .icon{font-size:1.3em}
+.home-tip,.restore-preview{margin-top:1em;padding:1em;border-radius:.7em;background:#ecf2e3}
+.home-tip h3{color:#42694e}
+.report .skill-stage{display:block;width:fit-content;margin-top:.18em;border-radius:.34em;color:var(--tone);background:var(--tint);padding:.12em .45em;font-size:.81em}
+.restore-preview .confirm-actions{justify-content:flex-start}
+.report .form-error{color:#96281e}
+.word-editor{max-width:48em;margin:auto}
+#new-word,.word-item{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}
+#new-word input{flex:1;min-width:9em}
+.word-editor small{display:block;margin:.7em 0}
+.word-item{padding:.75em 0;border-top:1px solid #eadabe}
+.word-item b{font-size:1.25em;margin-right:auto}
+.sr{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%)}
+.practice .my-words{font:800 .7em Nunito;white-space:nowrap;letter-spacing:0}
+.personal-model{font-size:min(7vw,10svh);letter-spacing:.03em;max-width:100%;overflow-wrap:anywhere}
+.read .personal-choice{font-size:min(2.4vw,48px);overflow-wrap:anywhere}
+.personal .feedback span{overflow-wrap:anywhere}
+.home .tiles-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.home .tiles-3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:65vw}
+.home .tiles-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:47vw}
+.home .tiles-1{grid-template-columns:1fr;max-width:23vw}
+@media(max-aspect-ratio:6/5){
+ .home .tiles-4,.home .tiles-3,.home .tiles-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:90vw}
+ .home .tiles-1{max-width:65vw}
+ .home :is(.tiles-4,.tiles-2) .special{grid-column:auto}
+ .home .tiles-3 .tile:last-child{grid-column:span 2}
+}
+@media(max-width:850px){
+ .family-grid{grid-template-columns:1fr}
+ .family-nav button{font-size:.92em}
+}
+@media(max-width:600px){
+ .family-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pref-field{display:grid;grid-template-columns:1fr;gap:.2em}
+ .pref-field select{width:100%}
+ .word-item{gap:.4em}
+ .word-item b{width:100%}
+ .word-item .family-button{font-size:.89em;padding:.45em}
+ .personal-model{font-size:8vw}
+ .read .personal-choice{font-size:1.25rem}
+ .practice h2:has(.my-words){font-size:1.18rem;gap:.5rem}
+ .my-words img{width:1.4rem}
+ .home :is(.tiles-2,.tiles-4) .special{flex-direction:column;gap:.3em}
+ .home :is(.tiles-2,.tiles-4) .special img{width:48%}
+}

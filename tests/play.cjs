@@ -159,6 +159,7 @@ const assert=require('node:assert/strict');
    assert.ok(await p.locator('.sticker').count()>0)
    await act('pages')
  }
+ assert.ok(await p.evaluate(()=>Backup.decode(Backup.encode()).save.learning.total>0));
  assert.deepEqual(errors,[]);
  console.log('Passed nine destinations, puzzles, sticker pages, legacy progress, offline reload, tracing, translations and iPad layouts')
  }finally{await browser.close()}

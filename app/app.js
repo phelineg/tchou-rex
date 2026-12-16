@@ -3,7 +3,7 @@ const app=document.querySelector('#app'), menu=document.querySelector('#language
 const key='tchou-rex-v1';
 const emptyTrip=()=>({rounds:{},steps:{},stickers:[],pending:false});
 function freshState(){
-  return {lang:0,sound:true,small:false,building:emptyTrip(),trips:{},numberLevel:0,learning:Learning.create(),activitiesVersion:2,...emptyTrip()};
+  return {lang:0,sound:true,small:false,building:emptyTrip(),trips:{},numberLevel:0,learning:Learning.create(),options:Preferences.defaults(),activitiesVersion:2,...emptyTrip()};
 }
 let state=freshState();
 try{
@@ -43,17 +43,17 @@ function save(){
 const synth=window.speechSynthesis;
 let utterance;
 function hush(){utterance=null;synth?.cancel()}
-function speak(message,explicit=false){
+function speak(message,explicit=false,index=state.lang){
   hush();
   if(!state.sound&&!explicit)return;
   if(!synth){notice(t().speechError);return;}
   const u=new SpeechSynthesisUtterance(message);
-  const lang=languages[state.lang];
+  const lang=languages[index];
   u.lang=lang;
-  const voices=synth.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase()===lang.toLowerCase());
-  const voice=voices.find(v=>v.localService)||voices[0];
+  const voices=Preferences.voices(index);
+  const voice=voices.find(v=>v.voiceURI===state.options.voices[index])||voices.find(v=>v.localService)||voices[0];
   if(voice)u.voice=voice;
-  u.rate=.84;u.pitch=1.09;
+  u.rate=state.options.rate;u.pitch=1.09;
   u.onerror=()=>{if(utterance===u)notice(t().speechError)};
   utterance=u;
   synth.speak(u);
@@ -96,17 +96,19 @@ function header(title=''){
 }
 function home(){
   const c=t();
+  const optional=Preferences.showWords()?btn('practice-5',art('toy1')+Family.wordTitle(),'journal my-words'):'';
+  const enabled=state.options.subjects;
   const size=c.place.length>10?'long':c.place.length>7?'medium':'short';
   return header()+'<section class="hero '+size+'"><div class="scene" style="background-image:url(assets/'+world.id+'.webp)"></div>'+btn('hello','','greet','Tchou-Rex')+'<div class="departure">'+
     '<div class="eyebrow">'+icon('pin')+c.daily+'</div><h1>'+c.place+'</h1>'+
     btn('start',icon('play')+(trip().pending?c.album:trip().steps[-1]?c.resume:c.go),'primary departure-btn')+
-    '</div></section><section class="practice"><h2><i></i>'+c.free+'<i></i></h2><div class="tiles">'+
-    c.subjects.map((text,i)=>btn('practice-'+i,art('toy'+i)+'<span>'+text+'</span>','tile')).join('')+
-    Missions.tile(world)+'</div></section>';
+    '</div></section><section class="practice"><h2>'+(optional?c.free+optional:'<i></i>'+c.free+'<i></i>')+'</h2><div class="tiles tiles-'+enabled.filter(Boolean).length+'">'+
+    c.subjects.map((text,i)=>enabled[i]?btn('practice-'+i,art('toy'+i)+'<span>'+text+'</span>','tile'):'').join('')+
+    (enabled[4]?Missions.tile(world):'')+'</div></section>';
 }
 function dots(){
   const step=trip().steps[mode]||0;
-  return '<div class="dots">'+Array.from({length:5},(_,i)=>'<i class="'+(i<step?'past':i===step?'now':'')+'"></i>').join('')+'</div>';
+  return '<div class="dots">'+Array.from({length:Preferences.length(trip(),mode)},(_,i)=>'<i class="'+(i<step?'past':i===step?'now':'')+'"></i>').join('')+'</div>';
 }
 const shape=i=>'<span role="img" aria-label="'+shapeNames[state.lang][i]+'" class="shape s'+i+'"></span>';
 function promptText(){
@@ -114,13 +116,14 @@ function promptText(){
   if(ex.mission)return Missions.voice(ex);
   if(ex.prompt)return Activities.say(ex);
   if(ex.type==='build')return c.build[ex.project]+' '+c.fit;
-  const word=wordAt(ex.word);
+  const word=ex.personal||wordAt(ex.word);
   if(ex.type==='read')return ['Montre-moi le mot ','Hitta ordet ','Show me the word '][state.lang]+word+'.';
   if(ex.type==='match')return c.match+' '+word+'.';
   if(ex.type==='write')return ['Trace le mot ','Spåra ordet ','Trace the word '][state.lang]+word+'.';
   return c[ex.type];
 }
 function promptView(){
+  if(ex.personal)return Preferences.model(ex);
   const {type,word,a,b,count,pattern,solution}=ex;
   if(Activities.names[type])return Activities.question(ex,solved);
   const pieces=(n,start=0)=>'<div class="pieces">'+Array.from({length:n},(_,i)=>
@@ -140,6 +143,7 @@ function promptView(){
 }
 function answersView(){
   const {type,word,answers}=ex;
+  if(ex.personal&&type==='read')return Preferences.answers(ex);
   const custom=Activities.options(ex);
   if(custom!==undefined)return custom;
   if(ex.deck)return '';
@@ -147,7 +151,7 @@ function answersView(){
     const id=type==='match'?a:ex.pictures[a];
     return btn('answer-'+a,art(vocabulary[id][0]),'option image-choice',wordAt(id));
   }).join('')+'</div>';
-  if(type==='write')return '<svg id="trace" role="img" aria-label="'+display(word)+'"></svg>'+
+  if(type==='write')return '<svg id="trace" role="img" aria-label="'+(ex.personal?Preferences.format(ex.personal):display(word))+'"></svg>'+
     '<div class="trace-actions">'+btn('case',state.small?'ABC':'abc','small',state.small?t().upper:t().lower)+btn('reset',icon('reset'),'round',t().retry)+'</div>';
   const cls=type==='read'&&answers.some(i=>display(i).length>8)?'option long':'option';
   return '<div class="options">'+answers.map(a=>btn('answer-'+a,type==='read'?display(a):['pattern','shapes','build'].includes(type)?shape(a):a,cls)).join('')+'</div>';
@@ -157,7 +161,7 @@ function exercise(){
   if(ex.mission)return header(Missions.title(world))+'<section class="lesson mission '+ex.type+'">'+dots()+
     '<div class="request">'+btn('repeat',icon('sound'),'round listen',c.repeat)+'<h1>'+Missions.prompt(ex)+'</h1></div>'+
     '<div class="mission-board">'+Missions.view(ex)+'</div><div class="feedback" aria-live="polite"></div></section>';
-  return header(mode<0?c.place:c.subjects[mode])+'<section class="lesson '+ex.type+'">'+dots()+
+  return header(mode===5?Family.wordTitle():mode<0?c.place:c.subjects[mode])+'<section class="lesson '+ex.type+(ex.personal?' personal':'')+'">'+dots()+
     '<div class="request">'+btn('repeat',icon('sound'),'round listen',c.repeat)+'<h1>'+(ex.prompt?Activities.title(ex):ex.type==='build'?c.build[ex.project]:c[ex.type])+'</h1></div>'+
     '<div class="question">'+promptView()+'</div><div class="response">'+answersView()+'</div>'+
     '<div class="feedback" aria-live="polite"></div></section>';
@@ -165,13 +169,13 @@ function exercise(){
 function showSuccess(){
   const c=t();
   const good=c.yes[ex.n%3];
-  const final=(trip().steps[mode]||0)===4;
+  const final=(trip().steps[mode]||0)===Preferences.length(trip(),mode)-1;
   const feedback=app.querySelector('.feedback');
   app.querySelector('.lesson').classList.add('success');
   if(Activities.names[ex.type])refreshPuzzle();
   let label=good;
   if(['read','match','initial','chunks','spell'].includes(ex.type)){
-    label=vocabulary[ex.word][state.lang+1].split('|').map(s=>state.small?s.toLowerCase():s.toUpperCase()).join(' · ');
+    label=(ex.personal||vocabulary[ex.word][state.lang+1]).split('|').map(Preferences.format).join(' · ');
   }
   feedback.innerHTML='<span>'+icon('check')+label+'</span>'+btn('next',(final?c.finish:c.next)+icon('next'),'primary');
   app.querySelectorAll('.option').forEach(el=>{
@@ -189,13 +193,15 @@ function win(){
   const current=trip();
   current.logged??={};
   if(!current.logged[mode]){
+    current.lengths??={};
+    current.lengths[mode]=Preferences.length(current,mode);
     Learning.record(state.learning,ex,state.lang,state.small,world);
     current.logged[mode]=ex.mission?{level:ex.level}:{word:ex.word};
     if(mode===-1&&['read','initial','chunks'].includes(ex.type))current.pairedWord=ex.word;
     save();
   }
   showSuccess();
-  const extra=ex.mission?Missions.answerName(ex):['write','read','match','initial','chunks','spell'].includes(ex.type)?wordAt(ex.word):
+  const extra=ex.personal?ex.personal:ex.mission?Missions.answerName(ex):['write','read','match','initial','chunks','spell'].includes(ex.type)?wordAt(ex.word):
     ['compare','size','position','mosaic'].includes(ex.type)?'':
     ex.type==='twins'?ex.model[0]:ex.type==='collect'?String(ex.target):
     ['pattern','shapes','build'].includes(ex.type)?shapeNames[state.lang][ex.solution]:
@@ -378,10 +384,11 @@ function render(){
   document.documentElement.lang=languages[state.lang];
   app.className=page;
   app.innerHTML=({atlas,pages:atlas,home,exercise,reward,album,parents:Parents.view})[page]();
+  if(page==='parents')Family.fillVoices();
   window.scrollTo(0,0);
   if(page==='exercise'){
     if(ex.mission)Missions.bind(app.querySelector('.mission-board'),ex);
-    if(ex.type==='write'&&!solved)traceWord(app.querySelector('#trace'),display(ex.word),win,letter=>{
+    if(ex.type==='write'&&!solved)traceWord(app.querySelector('#trace'),ex.personal?Preferences.format(ex.personal):display(ex.word),win,letter=>{
       ex.errors++;
       if(letter)ex.trouble.add(letter);
       hint();
@@ -395,15 +402,21 @@ function render(){
 function begin(){
   solved=false;misses=0;page='exercise';
   const current=trip();
-  if(mode===4){
-    const n=(current.rounds[mode]||0)*5+(current.steps[mode]||0);
-    ex=Missions.make(world,n,state.learning.skills,current.logged?.[mode]);
+  const plan=Preferences.schedule(current,mode);
+  const manual=state.options.level;
+  if(mode===5){
+    if(!Preferences.showWords()){page='home';render();sayPage();return}
+    ex=Preferences.personal(plan.n,current.steps[mode]||0);
     render();speak(promptText());return;
   }
-  ex=lesson(mode,current.steps[mode]||0,current.rounds[mode]||0,world,state.numberLevel,state.learning.skills,current.original?.[mode]);
+  if(mode===4){
+    ex=Missions.make(world,plan.n,state.learning.skills,current.logged?.[mode]??(manual>=0?{level:manual}:null));
+    render();speak(promptText());return;
+  }
+  ex=lesson(plan.id,plan.step,plan.round,world,state.numberLevel,state.learning.skills,current.original?.[mode],manual);
   const previous=current.logged?.[mode]?.word;
   const paired=mode===-1&&['write','spell'].includes(ex.type)?current.pairedWord:undefined;
-  Learning.adapt(state.learning,ex,world,state.lang,state.small,previous??paired,mode===-1);
+  Learning.adapt(state.learning,ex,world,state.lang,state.small,previous??paired,plan.id===-1,manual);
   Activities.setup(ex,world,state.lang,state.small);
   prepareGame();
   if(ex.type==='build'){
@@ -416,10 +429,15 @@ function begin(){
 function next(){
   const current=trip();
   const step=(current.steps[mode]||0)+1;
-  current.steps[mode]=step%5;
+  const size=Preferences.length(current,mode);
+  current.steps[mode]=step%size;
   delete current.logged[mode];
   if(mode===-1&&['write','spell'].includes(ex.type))delete current.pairedWord;
-  if(step<5){save();begin();return;}
+  if(step<size){save();begin();return;}
+  if(current.lengths)delete current.lengths[mode];
+  current.offsets??={};
+  current.offsets[mode]=(current.offsets[mode]??(current.rounds[mode]||0)*5)+size;
+  if(mode===-1)delete current.pairedWord;
   if(current.original)delete current.original[mode];
   current.rounds[mode]=(current.rounds[mode]||0)+1;
   current.pending=current.stickers.length<9;
@@ -452,7 +470,9 @@ document.addEventListener('click',event=>{
     case 'parents':hush();Parents.open();break;
     case 'profile':Parents.change(i);break;
     case 'erase':Parents.confirmReset();break;
-    case 'atlas':case 'pages':page=action;render();sayPage();break;
+    case 'atlas':case 'pages':
+      if(page==='parents')Family.reset();
+      page=action;render();sayPage();break;
     case 'home':hush();page='home';render();break;
     case 'place':
       world=worlds[i];
@@ -466,6 +486,7 @@ document.addEventListener('click',event=>{
       menu.close();
       if(state.lang===i)return;
       state.lang=i;save();
+      if(page==='exercise'&&mode===5){begin();break;}
       if(page==='exercise'&&Activities.literacy.includes(ex.type)){
         begin();break;
       }
@@ -505,9 +526,10 @@ document.addEventListener('click',event=>{
   }
 });
 menu.addEventListener('click',e=>{if(e.target===menu)menu.close()});
-// Discard stale state in other open copies after a parent resets this installation.
+// Other open copies must not overwrite a newly restored or reset profile.
 window.addEventListener('storage',e=>{
-  if(e.key===key&&e.newValue===null)location.reload();
+  if(e.key!==key)return;
+  if(e.newValue===null||JSON.parse(e.newValue).restoredAt!==state.restoredAt)location.reload();
 });
 render();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){

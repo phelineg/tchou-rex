@@ -133,6 +133,7 @@ const assert=require('node:assert/strict');
   const saved=await page.evaluate(()=>Missions.kinds.map((kind,i)=>[state.learning.skills[kind].total,
     trip(worlds[i]).rounds[4],trip(worlds[i]).stickers.length]));
   assert.deepEqual(saved,Array(9).fill([5,1,1]));
+  assert.equal(await page.evaluate(()=>Backup.decode(Backup.encode()).save.learning.total),45);
   await act('parents');
   const nums=(await page.locator('.question-code').textContent()).match(/\d+/g);
   await page.fill('#adult-answer',String(Number(nums[0])+Number(nums[1])));

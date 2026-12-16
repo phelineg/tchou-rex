@@ -35,8 +35,9 @@ const Learning=(()=>{
     const entry={skill,lang,assisted,place:destination.id,time:now};
     const literacy=Activities.literacy.includes(skill);
     if(skill==='read'||skill==='write'||literacy){
-      const word=vocabulary[exercise.word][lang+1].replaceAll('|','').toLowerCase();
-      entry.word=exercise.word;
+      const word=(exercise.personal||vocabulary[exercise.word][lang+1]).replaceAll('|','').toLowerCase();
+      if(exercise.personal)entry.personal=exercise.personal;
+      else entry.word=exercise.word;
       entry.small=small;
       // Only a single letter is displayed in a case-matching question.
       mark(language[skill]??={},skill==='twins'?word[0]:word,assisted,seq,now);
@@ -44,7 +45,7 @@ const Learning=(()=>{
       if(skill==='write'){
         // A repeated letter in one word counts once. Help on R shouldn't count against A.
         for(const letter of new Set(small?word:word.toUpperCase())){
-          if(letter!==' ')mark(language.letters,letter,exercise.trouble.has(letter),seq,now);
+          if(!" -'".includes(letter))mark(language.letters,letter,exercise.trouble.has(letter),seq,now);
         }
       }
     }else{
@@ -94,15 +95,15 @@ const Learning=(()=>{
     choices.sort((a,b)=>b.rank-a.rank||a.last-b.last);
     return choices[0].index;
   }
-  function adapt(profile,exercise,destination,lang,small,pairedWord,guided=false){
+  function adapt(profile,exercise,destination,lang,small,pairedWord,guided=false,manual=-1){
     const skill=skillFor(exercise.type);
     exercise.trouble=new Set();
     exercise.errors=0;
     const literacy=Activities.literacy.includes(skill);
-    if(literacy)exercise.level=profile.languages[lang].activities?.[skill]?.level||0;
+    if(literacy)exercise.level=manual>=0?manual:profile.languages[lang].activities?.[skill]?.level||0;
     if(guided&&skill==='initial'){
       // The next activity spells this same word using individual tiles.
-      exercise.maxLetters=5+(profile.languages[lang].activities?.spell?.level||0);
+      exercise.maxLetters=5+(manual>=0?manual:profile.languages[lang].activities?.spell?.level||0);
     }
     if(skill!=='read'&&skill!=='write'&&!literacy)return;
     const {offset,size}=destination;

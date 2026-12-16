@@ -41,6 +41,22 @@ strokes.ö='M20 20v1 M50 20v1 '+strokes.o;
 strokes.Œ='M35 10C-7 10 -7 90 35 90V10 M35 10H66 M35 49H61 M35 90H66';
 strokes.œ='M35 65C35 32 3 32 3 65S35 98 35 65H67C67 32 35 32 35 65Q39 102 66 84';
 
+for(const [chars,upper,lower] of [
+  ['àù','M26 -19L44 -6','M26 10L44 24'],
+  ['êîû','M19 -6L35 -18L51 -6','M19 24L35 12L51 24'],
+  ['ëïüÿ','M20 -8v1 M50 -8v1','M20 20v1 M50 20v1']
+]){
+  for(const ch of chars){
+    const base=ch.normalize('NFD')[0];
+    strokes[ch]=lower+' '+(base==='i'?'M35 41V90':strokes[base]);
+    strokes[ch.toUpperCase()]=upper+' '+strokes[base.toUpperCase()];
+  }
+}
+strokes.ç=strokes.c+' M36 91L43 103Q45 115 26 113';
+strokes.Ç=strokes.C+' M36 91L43 103Q45 115 26 113';
+strokes['-']='M15 59H55';
+strokes["'"]='M39 10L31 31';
+
 function traceWord(svg,word,onComplete,onHint) {
   const width=word.length*88;
   svg.setAttribute('viewBox','-9 -32 '+width+' 164');
