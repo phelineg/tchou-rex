@@ -96,7 +96,7 @@ const Parents=(()=>{
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
   window.addEventListener('pagehide',lock);
-  const label=skill=>Activities.names[skill]?.[state.lang]??(skill==='read'?c().exerciseNames[0]:skill==='write'?c().exerciseNames[1]:c().skills[Learning.skills.indexOf(skill)]);
+  const label=skill=>Missions.names[skill]?.[state.lang]??Activities.names[skill]?.[state.lang]??(skill==='read'?c().exerciseNames[0]:skill==='write'?c().exerciseNames[1]:c().skills[Learning.skills.indexOf(skill)]);
   const tag=(word,row)=>'<span class="tag '+Learning.stage(row)+'">'+word+'</span>';
   function languageReport(){
     const d=c(),p=state.learning.languages[selected];
@@ -141,7 +141,8 @@ const Parents=(()=>{
     return `<table><thead><tr><th></th><th>${d.total}</th><th>${d.first}</th></tr></thead><tbody>${
         skills.map(skill=>{
           const row=records[skill];
-          return '<tr><th scope="row">'+label(skill)+(row?.best?'<small>'+d.up+' '+row.best+'</small>':'')+
+          const level=Missions.names[skill]&&row?'<small>'+['Niveau','Nivå','Level'][state.lang]+' '+(row.level+1)+' / 3</small>':'';
+          return '<tr><th scope="row">'+label(skill)+level+(row?.best?'<small>'+d.up+' '+row.best+'</small>':'')+
             '</th><td>'+(row?.total||'–')+'</td><td>'+(row?.total?row.clean:'–')+'</td></tr>';
         }).join('')}</tbody></table>`;
   }
@@ -174,6 +175,8 @@ const Parents=(()=>{
       <div class="metrics">${metrics.map(([title,n,img])=>'<div>'+art(img)+'<span><b>'+n+'</b>'+title+'</span></div>').join('')}</div>
       <details class="method"><summary>${d.method}</summary><p>${d.note}</p><p>${d.scope}</p></details>
       <div class="columns">${languageReport()}${skillsReport()}</div>
+      <section class="panel mission-report"><h2>${art('map')}${['Défis des destinations','Utmaningar på resmålen','Destination challenges'][state.lang]}</h2>
+        ${skillTable(Missions.kinds,state.learning.skills)}</section>
       ${history()}
       <section class="panel storage"><div><h2>${d.data}</h2><p>${d.warning}</p></div>${btn('erase',d.reset,'danger')}</section>
       </div>`;

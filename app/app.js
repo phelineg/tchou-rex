@@ -101,7 +101,8 @@ function home(){
     '<div class="eyebrow">'+icon('pin')+c.daily+'</div><h1>'+c.place+'</h1>'+
     btn('start',icon('play')+(trip().pending?c.album:trip().steps[-1]?c.resume:c.go),'primary departure-btn')+
     '</div></section><section class="practice"><h2><i></i>'+c.free+'<i></i></h2><div class="tiles">'+
-    c.subjects.map((text,i)=>btn('practice-'+i,art('toy'+i)+'<span>'+text+'</span>','tile')).join('')+'</div></section>';
+    c.subjects.map((text,i)=>btn('practice-'+i,art('toy'+i)+'<span>'+text+'</span>','tile')).join('')+
+    Missions.tile(world)+'</div></section>';
 }
 function dots(){
   const step=trip().steps[mode]||0;
@@ -110,6 +111,7 @@ function dots(){
 const shape=i=>'<span role="img" aria-label="'+shapeNames[state.lang][i]+'" class="shape s'+i+'"></span>';
 function promptText(){
   const c=t();
+  if(ex.mission)return Missions.voice(ex);
   if(ex.prompt)return Activities.say(ex);
   if(ex.type==='build')return c.build[ex.project]+' '+c.fit;
   const word=wordAt(ex.word);
@@ -152,6 +154,9 @@ function answersView(){
 }
 function exercise(){
   const c=t();
+  if(ex.mission)return header(Missions.title(world))+'<section class="lesson mission '+ex.type+'">'+dots()+
+    '<div class="request">'+btn('repeat',icon('sound'),'round listen',c.repeat)+'<h1>'+Missions.prompt(ex)+'</h1></div>'+
+    '<div class="mission-board">'+Missions.view(ex)+'</div><div class="feedback" aria-live="polite"></div></section>';
   return header(mode<0?c.place:c.subjects[mode])+'<section class="lesson '+ex.type+'">'+dots()+
     '<div class="request">'+btn('repeat',icon('sound'),'round listen',c.repeat)+'<h1>'+(ex.prompt?Activities.title(ex):ex.type==='build'?c.build[ex.project]:c[ex.type])+'</h1></div>'+
     '<div class="question">'+promptView()+'</div><div class="response">'+answersView()+'</div>'+
@@ -185,12 +190,12 @@ function win(){
   current.logged??={};
   if(!current.logged[mode]){
     Learning.record(state.learning,ex,state.lang,state.small,world);
-    current.logged[mode]={word:ex.word};
+    current.logged[mode]=ex.mission?{level:ex.level}:{word:ex.word};
     if(mode===-1&&['read','initial','chunks'].includes(ex.type))current.pairedWord=ex.word;
     save();
   }
   showSuccess();
-  const extra=['write','read','match','initial','chunks','spell'].includes(ex.type)?wordAt(ex.word):
+  const extra=ex.mission?Missions.answerName(ex):['write','read','match','initial','chunks','spell'].includes(ex.type)?wordAt(ex.word):
     ['compare','size','position','mosaic'].includes(ex.type)?'':
     ex.type==='twins'?ex.model[0]:ex.type==='collect'?String(ex.target):
     ['pattern','shapes','build'].includes(ex.type)?shapeNames[state.lang][ex.solution]:
@@ -375,6 +380,7 @@ function render(){
   app.innerHTML=({atlas,pages:atlas,home,exercise,reward,album,parents:Parents.view})[page]();
   window.scrollTo(0,0);
   if(page==='exercise'){
+    if(ex.mission)Missions.bind(app.querySelector('.mission-board'),ex);
     if(ex.type==='write'&&!solved)traceWord(app.querySelector('#trace'),display(ex.word),win,letter=>{
       ex.errors++;
       if(letter)ex.trouble.add(letter);
@@ -389,6 +395,11 @@ function render(){
 function begin(){
   solved=false;misses=0;page='exercise';
   const current=trip();
+  if(mode===4){
+    const n=(current.rounds[mode]||0)*5+(current.steps[mode]||0);
+    ex=Missions.make(world,n,state.learning.skills,current.logged?.[mode]);
+    render();speak(promptText());return;
+  }
   ex=lesson(mode,current.steps[mode]||0,current.rounds[mode]||0,world,state.numberLevel,state.learning.skills,current.original?.[mode]);
   const previous=current.logged?.[mode]?.word;
   const paired=mode===-1&&['write','spell'].includes(ex.type)?current.pairedWord:undefined;
@@ -485,6 +496,7 @@ document.addEventListener('click',event=>{
       }
       break;
     case 'card':playCard(i);break;
+    case 'turn':Missions.play(i);break;
     case 'gather':gather(i,button);break;
     case 'verify':verify();break;
     case 'answer':answer(i,button);break;

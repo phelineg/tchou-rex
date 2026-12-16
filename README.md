@@ -6,6 +6,22 @@ Choose an illustrated destination to play in French, Swedish or British English.
 
 At a destination, tap the dinosaur for a greeting, the red button for a five-activity trip, or a wooden tile for five practice tasks. A completed set earns a choice of stickers until all nine on that destination's page are collected. Tap a sticker to hear its name or drag it to move it. Open the album from the main menu to see all nine pages and their sticker counts.
 
+## Destination challenges
+
+Open a destination and tap the green tile with a gold star. Each game has its own five-puzzle set, three adaptive levels and a row in the parent report. A completed set earns the usual destination sticker while space remains in the album.
+
+| Destination | How to play |
+| --- | --- |
+| La gare | Tap or drag numbered carriages to extend the train in order. |
+| Le chantier | Use the plan to find each block for the highlighted space. |
+| Le château | Tap the golden dots to move the horse through the maze, then tap the castle. |
+| Les dinos | Match the loose bones to the highlighted parts of a dinosaur skeleton. |
+| Le port | Add the right group of crates to reach the total on the ship. |
+| L’aéroport | Follow the arrow sequence one step at a time to land the plane. |
+| La forêt | Identify an animal by its illustrated tracks. Tap the book to see the key when it is hidden. |
+| La ferme | Tap an animal or drag a carrot to its bowl until everyone has an equal share. |
+| L’espace | Choose arrows to programme the rover. Undo removes one arrow. Play runs the route and keeps the useful steps if a turn needs changing. |
+
 ## Practice activities
 
 The four wooden tiles rotate activities in sets of five. Each destination uses its own illustrations. A set already in progress when upgrading keeps its original exercises until the next sticker.
@@ -59,6 +75,6 @@ The browser stores the language, sound and letter case preferences, completed st
 - Pushing to `main` publishes the contents of the `app` folder via GitHub Actions.
 - Destination data and translations are in `app/worlds.js`. The two original lessons and the activity generator are in `app/lessons.js`. Letter paths are in `app/trace.js`. Tracing checks 80% centreline coverage per letter, including at least 55% of each component. It accepts strokes in any order.
 - Update the cache version in `app/worker.js` whenever changing a release and add new assets to its list. Reopen after closing earlier instances to pick up a waiting service worker.
-- The tests need Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs`, `node tests/activities.cjs` and `node tests/parents.cjs`. Each uses an isolated browser context and saves screenshots under `.qa`. The last test resets only disposable data.
+- The tests need Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/play.cjs`, `node tests/activities.cjs`, `node tests/missions.cjs` and `node tests/parents.cjs`. Each uses an isolated browser context and saves screenshots under `.qa`. The last test resets only disposable data.
 
 The nine destinations contain 86 illustrated vocabulary entries and 81 collectible stickers. Each saves its own progress and sticker positions. The original two destinations retain their storage layout from earlier releases.
