@@ -1,5 +1,5 @@
 const prefix='tchou-rex-'+self.registration.scope+'-';
-const cacheName=prefix+'8';
+const cacheName=prefix+'9';
 const files=['./','index.html','manifest.webmanifest','styles.css','lessons.js','worlds.js','trace.js','build.js','app.js',
   'learning.js','parents.js','parents.css','activities.js','activities.css',
   'missions.js','mission-art.js','routes.js','missions.css',

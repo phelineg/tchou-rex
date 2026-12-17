@@ -542,6 +542,55 @@ document.addEventListener('click',event=>{
   }
 });
 menu.addEventListener('click',e=>{if(e.target===menu)menu.close()});
+// Leave tall layouts scrollable. If a parent zoomed in, let them zoom back out.
+function fitPlayArea(){
+  app.toggleAttribute('data-still',app.offsetHeight<=document.documentElement.clientHeight+1);
+  app.toggleAttribute('data-magnified',window.visualViewport?.scale>1.01);
+}
+new ResizeObserver(fitPlayArea).observe(app);
+window.addEventListener('resize',fitPlayArea);
+window.visualViewport?.addEventListener('resize',fitPlayArea);
+
+// Safari also sends gesture events for pinches, including over the map margins.
+const adultGate=document.querySelector('#adult');
+const playing=()=>page!=='parents'&&!adultGate.open&&!app.hasAttribute('data-magnified');
+function blockPinch(event){
+  if(playing()&&event.cancelable)event.preventDefault();
+}
+document.addEventListener('gesturestart',blockPinch,{passive:false});
+document.addEventListener('gesturechange',blockPinch,{passive:false});
+
+// Keep native taps. Recover a small finger slip only on the original button.
+let tap;
+document.addEventListener('touchstart',event=>{
+  tap=null;
+  if(event.touches.length>1){blockPinch(event);return}
+  if(!playing()||!app.hasAttribute('data-still'))return;
+  const button=event.target.closest('button[data-act]:enabled');
+  if(!button||!app.contains(button)||button.matches('.grab,.build .option'))return;
+  const {clientX:x,clientY:y}=event.touches[0];
+  tap={button,x,y,time:event.timeStamp};
+},{passive:false});
+const withinTap=(start,point)=>Math.hypot(point.clientX-start.x,point.clientY-start.y)<=24;
+document.addEventListener('touchmove',event=>{
+  if(event.touches.length>1){tap=null;blockPinch(event);return}
+  // Tracing, stickers and puzzle pieces handle their own pointer streams.
+  if(!tap)return;
+  if(!withinTap(tap,event.touches[0])){tap=null;return}
+  if(event.cancelable)event.preventDefault();
+  tap.moved=true;
+},{passive:false});
+app.addEventListener('touchcancel',()=>{tap=null});
+app.addEventListener('touchend',event=>{
+  const candidate=tap;
+  tap=null;
+  if(!candidate?.moved||event.timeStamp-candidate.time>650||event.touches.length)return;
+  const end=event.changedTouches[0];
+  const {button}=candidate;
+  if(!withinTap(candidate,end)||!button.contains(document.elementFromPoint(end.clientX,end.clientY)))return;
+  if(event.cancelable)event.preventDefault();
+  button.click();
+},{passive:false});
 // Other open copies must not overwrite a newly restored or reset profile.
 window.addEventListener('storage',e=>{
   if(e.key!==key)return;

@@ -81,6 +81,8 @@ Open [the local app](http://127.0.0.1:4188/). This address works only on the com
 2. Launch from the new icon while connected. Allow the initial download to finish. Use this same icon for later sessions so that the local progress stays together.
 3. Check the greeting in each language, then try another session in airplane mode. The device supplies the voices. Voice quality, availability and offline playback depend on the voices installed on the iPad. The app prefers a local voice matching the selected locale. Sound controls automatic prompts. The listen button explicitly requests playback.
 
+During play, Tchou-Rex blocks pinch zoom and keeps the page still when everything fits. A small finger slip can still select the same button. Shorter screens can scroll to reach the remaining controls. The parent zone keeps normal scrolling and zoom.
+
 ## What this version remembers
 
 The browser stores the language, sound and letter case preferences, completed steps and rounds per activity, and the sticker positions. The current unfinished drawing restarts when switching words or leaving the page. Progress belongs to this browser installation. Clearing site data or removing the app may erase it. There is no account, sync, microphone, tracking SDK or app server. The system speech service handles the supplied exercise text.
@@ -91,6 +93,7 @@ The browser stores the language, sound and letter case preferences, completed st
 - Pushing to `main` publishes the contents of the `app` folder via GitHub Actions.
 - Destination data and translations are in `app/worlds.js`. The two original lessons and the activity generator are in `app/lessons.js`. Letter paths are in `app/trace.js`. Tracing checks 80% centreline coverage per letter, including at least 55% of each component. It accepts strokes in any order.
 - Update the cache version in `app/worker.js` whenever changing a release and add new assets to its list. Reopen after closing earlier instances to pick up a waiting service worker.
+- Run `node tests/touch.cjs` to check touch gestures in Chrome. With Playwright WebKit installed, `node tests/touch.cjs --webkit` also checks taps, pointer interactions and simulated gesture events.
 - The tests need Node.js, Chrome and playwright-core. Install the test library with `npm install --no-save playwright-core`. With the server running, use `node tests/map.cjs`, `node tests/play.cjs`, `node tests/activities.cjs`, `node tests/missions.cjs`, `node tests/parents.cjs` and `node tests/family.cjs`. Each uses an isolated browser context and saves screenshots under `.qa`. Reset and restore tests use disposable data.
 
 The nine destinations contain 86 illustrated vocabulary entries and 81 collectible stickers. Each saves its own progress and sticker positions. The original two destinations retain their storage layout from earlier releases.
