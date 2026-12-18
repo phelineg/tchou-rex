@@ -62,6 +62,9 @@ export const eruption = [
 ]
 
 export const discoveries = [
+  'Saturn’s rings are made of pieces of ice and rock.|Les anneaux de Saturne sont faits de morceaux de glace et de roche.|Saturnus ringar består av isbitar och stenar.',
+  'Fog is a cloud that touches the ground!|Le brouillard est un nuage qui touche le sol !|Dimma är ett moln som når marken!',
+  'A sunflower has hundreds of tiny flowers in the middle.|Un tournesol a des centaines de minuscules fleurs au centre.|Mitt i en solros finns hundratals små blommor.',
   'Some dinosaurs had feathers, just like birds!|Certains dinosaures avaient des plumes, comme les oiseaux !|Vissa dinosaurier hade fjädrar, precis som fåglar!',
   'A diamond and the tip of a pencil both contain carbon.|Un diamant et la mine d’un crayon contiennent du carbone.|Både en diamant och spetsen på en blyertspenna innehåller kol.',
   'Volcanoes can grow under the sea and form new islands.|Les volcans sous-marins peuvent former de nouvelles îles.|Vulkaner under havet kan bilda nya öar.',

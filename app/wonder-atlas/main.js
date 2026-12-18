@@ -2,6 +2,7 @@ import {elements} from './elements.js'
 import {dinosaurs,layers,eruption,discoveries} from './topics.js'
 import {icon,bulb} from './icons.js'
 import {animate} from './lava.js'
+import {createGuide,covers,labels} from './guide.js'
 
 const root = document.querySelector('#atlas')
 const modal = document.querySelector('#detail')
@@ -16,8 +17,9 @@ const saved = new Set(load('favourites',[]))
 let fact = 0, step = 0, mode = 'layers', timer, zoom = false, filter = 'all'
 let page, current, stopAnimation, utterance
 const words = {
+  ...labels,
   home:'Home|Accueil|Hem', favourites:'Favourites|Favoris|Favoriter',
-  empty:'Tap the heart on an element or dinosaur to save it here.|Touche le cœur d’un élément ou d’un dinosaure pour le garder ici.|Tryck på hjärtat på ett grundämne eller en dinosaurie för att spara det här.',
+  empty:'Tap a heart to save a discovery here.|Touche un cœur pour garder ta découverte ici.|Tryck på ett hjärta för att spara din upptäckt här.',
   title:'What will we explore?|On explore quoi ?|Vad ska vi utforska?',
   elements:'Elements|Éléments|Grundämnen', volcano:'Volcanoes|Volcans|Vulkaner', dinos:'Dinosaurs|Dinosaures|Dinosaurier',
   table:'Periodic table|Tableau périodique|Periodiska systemet',
@@ -42,10 +44,11 @@ const words = {
   note:'The colours are imagined. Lengths are approximate.|Les couleurs sont imaginées. Les longueurs sont approximatives.|Färgerna är påhittade. Längderna är ungefärliga.'
 }
 const t = s => (words[s] || s).split('|')[lang] || s
-const topics = ['elements','volcano','dinos']
+const topics = ['elements','volcano','dinos',...Object.keys(covers)]
 const button = (action,symbol,label,extra='',filled=false) =>
   `<button class="round" data-do="${action}" aria-label="${t(label)}" ${extra}>${icon(symbol,filled)}</button>`
 const listen = () => 'speechSynthesis' in window ? button('listen','sound','listen') : ''
+const guide = createGuide({t,button,listen,read,render,openDialog,saved,save})
 function hush() {
   window.speechSynthesis?.cancel()
 }
@@ -78,7 +81,7 @@ function home() {
   return `<main class="home">
     <h1>${rays}${t('title')}${rays}</h1>
     <div class="covers">${topics.map(k=>`<a class="cover ${k}" href="#${k}">
-      <img src="art/${k}.webp" alt=""><div><span>${t(k)}</span><i>${icon('right')}</i></div></a>`).join('')}</div>
+      <img src="art/${covers[k]||k}.webp" alt=""><div><span>${t(k)}</span><i>${icon('right')}</i></div></a>`).join('')}</div>
     <aside>${bulb}<div aria-live="polite"><strong>${t('fact')}</strong><p>${t(discoveries[fact])}</p></div>
       ${listen()}${button('shuffle','shuffle','shuffle')}</aside>
   </main>`
@@ -108,7 +111,7 @@ function dinoTile(i) {
 const filtered = () => dinosaurs.map((d,i)=>i).filter(i=>filter==='all' || (filter==='leaf') === (dinosaurs[i][2]==='leaf'))
 function collection() {
   if (page==='favourites') return `<main><h1>${t(page)}</h1>${saved.size?
-    `<div class="grid">${Array.from(saved,id=>id[0]==='d'?dinoTile(+id.slice(1)):tile(elements[+id.slice(1)])).join('')}</div>`:
+    `<div class="grid">${Array.from(saved,id=>id[0]==='@'?guide.savedTile(id):id[0]==='d'?dinoTile(+id.slice(1)):tile(elements[+id.slice(1)])).join('')}</div>`:
     `<div class="empty">${icon('heart')}<p>${t('empty')}</p><a class="pill" href="#home">${icon('left')}${t('home')}</a></div>`}</main>`
   return `<main><div class="heading"><h1>${t(page)}</h1><div class="tabs">${['all','leaf','meat'].map(k=>
     `<button aria-pressed="${filter===k}" data-do="${k}">${k==='all'?'':icon(k)}${t(k)}</button>`).join('')}</div></div>
@@ -187,20 +190,25 @@ function playStep(auto=false) {
 function render() {
   stopAnimation?.()
   document.documentElement.lang = locales[lang]
-  root.innerHTML = header()+({home,volcano,elements:table,dinos:collection,favourites:collection}[page])()
-  if (page==='volcano' && mode==='eruption') stopAnimation = animate(root.querySelector('canvas'),step)
+  const view = covers[page] ? guide.view : {home,volcano,elements:table,dinos:collection,favourites:collection}[page]
+  root.innerHTML = header()+view()
+  const canvas=root.querySelector('canvas')
+  stopAnimation=canvas ? (page==='volcano'?animate(canvas,step):guide.effect(canvas)) : undefined
 }
 function route() {
   stop()
   if (modal.open) modal.close()
-  page = [...topics,'favourites'].find(k=>'#'+k===location.hash) || 'home'
+  const [chapter,id] = location.hash.slice(1).split('/')
+  page = [...topics,'favourites'].find(k=>k===chapter) || 'home'
+  guide.enter(page,id)
   step = 0
   mode = 'layers'
   filter = 'all'
   zoom = false
   render()
   window.scrollTo(0,0)
-  if (topics.includes(page)) read(page==='volcano'?lessonText():t(page==='elements'?'table':page))
+  if (covers[page]) read(guide.speech())
+  else if (topics.includes(page)) read(page==='volcano'?lessonText():t(page==='elements'?'table':page))
 }
 modal.addEventListener('close',()=>{current=null;hush()})
 modal.addEventListener('click',e=>{
@@ -220,8 +228,9 @@ document.addEventListener('change',e=>{
   }
 })
 document.addEventListener('click',event=>{
-  const action = event.target.closest('[data-do]')?.dataset.do
-  if (!action) return
+  const target = event.target.closest('[data-do],[data-guide]')
+  const action = target?.dataset.do || target?.dataset.guide
+  if (!action || guide.handle(action)) return
   if (/^[ed]\d+$/.test(action)) return showCard(action)
   if (action.startsWith('step')) {step=+action.slice(4);return playStep()}
   switch (action) {

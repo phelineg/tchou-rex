@@ -1,7 +1,12 @@
 const prefix = 'wonder-atlas-' + self.registration.scope + '-'
-const version = prefix+'1'
+const version = prefix+'2'
 const files = [
   './','index.html','manifest.webmanifest','style.css','main.js','elements.js','topics.js','icons.js','lava.js',
+  'guide.js','guide.css','field-notes.js','lake.js','credits.js',
+  ...('sun mercury venus earth mars jupiter saturn uranus neptune moon '+
+      'cloud rain storm snow fog rainbow tornado lake '+
+      'egg caterpillar chrysalis emerge monarch spawn tadpole legs froglet frog '+
+      'nest hatch chicks hen seed seedling bud flower seeds').split(' ').map(id=>'art/'+id+'.webp'),
   ...['planet.svg','icon180.png','icon192.png','icon512.png','bold.woff2','regular.woff2',
     'elements.webp','volcano.webp','dinos.webp','gallery.webp','uses.webp','inside.webp'].map(file=>'art/'+file)
 ]

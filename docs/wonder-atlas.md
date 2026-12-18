@@ -8,7 +8,17 @@ Serve `app/` with a local HTTP server and open `/wonder-atlas/`. No build step i
 
 The short reading prompts are original summaries. For more detail see the [Royal Society of Chemistry periodic table](https://periodic-table.rsc.org/), [Swedish element list](https://periodiskasystemet.nu/grundamnen), [French element list](https://fr.wikipedia.org/wiki/Tableau_p%C3%A9riodique_des_%C3%A9l%C3%A9ments), [PubChem](https://pubchem.ncbi.nlm.nih.gov/periodic-table/), [Natural History Museum Dino Directory](https://www.nhm.ac.uk/discover/dino-directory.html) and [USGS volcano explanations](https://www.usgs.gov/faqs/how-do-volcanoes-erupt). Dinosaur lengths are estimates. Colours and landscapes are reconstructions. The volcano shows one possible eruption in a simplified cone. Hazard icons highlight selected properties of pure substances and do not provide handling guidance.
 
-## Artwork
+## Solar System, Weather and Life Cycles
+
+The new sections use 37 photographs, scientific composites and observation images. The [image register](../app/wonder-atlas/credits.js) supplies the in-app photo credits, source titles, authors and individual licences. Open any enlarged photograph or the photo credits at the bottom of a section for links to the source files and terms. Files are resized and converted to WebP for offline use. The water cycle uses an animated teaching model over Krzysztof Golik’s Lake Tekapo photograph.
+
+- [NASA Solar System overview](https://science.nasa.gov/learn/basics-of-space-flight/chapter1-2/) and [planetary ratios](https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html) inform the planet comparisons. The comparison uses approximate equatorial diameter, compensating for photo margins and excluding rings. Distances and thumbnail sizes are illustrative. The Sun is an ultraviolet observation shown in false colour.
+- Weather explanations draw on the [USGS water cycle](https://water.usgs.gov/edu/watercycle-kids-adv.html), [National Weather Service lightning science](https://www.weather.gov/safety/lightning-science-overview) and [Met Office fog guide](https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/fog).
+- Life cycle sequences show different individuals at successive stages. See [National Park Service monarchs](https://home.nps.gov/articles/000/monarch-butterfly-featured-creature.htm), [Natural History Museum frog development](https://www.nhm.ac.uk/discover/frogspawn-tadpoles-and-froglets.html), [Exploratorium chicken development](https://www.exploratorium.edu/exhibits/live-chicken-embryos) and [Clemson Extension sunflowers](https://hgic.clemson.edu/lets-grow-sunflowers/).
+
+Run `node tests/atlas.cjs` with playwright-core and Chrome installed. Pass a deployed URL as the first argument and optionally `webkit` as the second argument. Tests load the site, disconnect the browser from the network and exercise all six sections.
+
+## Original artwork
 
 Original planet logo and interface symbols drawn in SVG. Local Nunito fonts include their OFL licence. The built-in image generator produced the following illustrations in `app/wonder-atlas/art/`, encoded as WebP. The two grids use individual frames selected in CSS.
 
