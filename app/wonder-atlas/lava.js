@@ -44,13 +44,13 @@ export function animate(canvas,step) {
       ctx.fillStyle=step===2?'#33283c55':'#36243520'
       ctx.fillRect(0,0,1536,1024)
       // Expanding ash, carried away by the wind.
-      for(let i=0;i<90;i++) {
-        const f=(i/90+time*.34)%1
+      for(let i=0;i<165;i++) {
+        const f=(i/165+time*.34)%1
         if(!reduced && f>time*.34) continue
         const x=768+f*(220*Math.sin(i*74)+120*f)
         const y=217-f*300
         const shade=40+Math.floor(58*(1+Math.sin(i*51))/2)
-        circle(x,y,10+f*62,`rgba(${shade+32},${shade},${shade-3},${step===2?.55:.18})`)
+        circle(x,y,11+f*46,`rgba(${shade+32},${shade},${shade-3},${step===2?.67:.21})`)
       }
       // Ballistic arcs under constant downward acceleration.
       for(let i=0;i<(step===2?190:54);i++){
@@ -59,8 +59,15 @@ export function animate(canvas,step) {
         const x=768+Math.sin(i*51)*age*198
         const y=226-(305+222*Math.cos(i*3.47))*age+382*age*age
         if(y>226+Math.max(0,Math.abs(x-768)-94)*.6) continue
-        circle(x,y,4+i%6,'#ff4600')
-        circle(x,y,2+i%4,'#ffde47')
+        const size=1+i%4
+        const trailY=y+.022*(305+222*Math.cos(i*3.47)-764*age)
+        ctx.beginPath()
+        ctx.moveTo(x-4*Math.sin(i*51),trailY)
+        ctx.lineTo(x,y)
+        ctx.strokeStyle='#ff6c09'
+        ctx.lineWidth=size
+        ctx.stroke()
+        circle(x,y,size,'#ffe584')
       }
     }
     if(step>=3) {

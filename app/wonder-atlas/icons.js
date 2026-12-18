@@ -1,4 +1,5 @@
 const paths = {
+  spark:'M12 2C11 9 9 11 2 12c7 1 9 3 10 10 1-7 3-9 10-10-7-1-9-3-10-10Z',
   right:'M5 12h14m-7-7 7 7-7 7',
   left:'M19 12H5m7-7-7 7 7 7',
   down:'m6 9 6 6 6-6',
@@ -30,12 +31,5 @@ const paths = {
   small:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6'
 }
 export function icon(name,filled=false) {
-  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`
+  return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="${filled?'currentColor':'none'}" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]}"/></svg>`
 }
-export const bulb = `<svg class="bulb" aria-hidden="true" viewBox="0 0 66 66" fill="none" stroke="#1b344c" stroke-width="3.3" stroke-linecap="round">
- <g transform="rotate(-12 33 33)">
- <path d="M25 46c0-8-10-9-10-20a18 18 0 1 1 36 0c0 11-10 12-10 20Z" fill="#ffca34"/>
- <path d="M22 25q1-8 9-10" stroke="white" stroke-width="4"/>
- <path d="M33 45V33l-5-5m5 5 6-5M25 47h16v6q-8 13-16 0Z" fill="#effaff"/>
- <path d="M26 52h14M4 26h4m1-14 4 3m40 0 4-3m1 14h4M8 41l4-3m43 0 4 3"/>
- </g></svg>`

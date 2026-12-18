@@ -1,29 +1,34 @@
-/* Six topics in one iPad view, with the original large touch areas. */
-.home,.guide{margin-top:clamp(18px,3.2vh,42px)}
-.home h1{font-size:clamp(32px,3.9vw,60px)}
-.covers{gap:clamp(14px,1.65vw,24px);margin:clamp(18px,3vh,36px) 0}
-.cover{height:clamp(172px,min(27vh,22vw),334px);background:#000}
-.cover div,:lang(sv) .cover div{flex-direction:row;font-size:9.5cqw;gap:.18em;padding:0 6cqw 5.2cqw;line-height:1.04}
-.cover.solar div:lang(fr),.cover.life div:lang(fr),.cover.elements div:lang(sv){font-size:8.1cqw}
-.cover i{flex:none;width:13.6cqw;height:13.6cqw}
-.cover i svg{width:7.7cqw;height:7.7cqw}
+/* Main index */
+.home,.guide{margin-top:clamp(16px,2.95vh,42px)}
+.home h1{text-align:center;font-size:clamp(32px,3.8vw,60px);font-weight:490}
+.covers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.55vw,24px);margin:clamp(18px,3.1vh,38px) 0}
+.cover{isolation:isolate;position:relative;display:flex;align-items:end;overflow:hidden;height:clamp(166px,min(27.5vh,22vw),344px);border-radius:var(--round);background:#04090c;container-type:inline-size}
+.cover img,.cover:after{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;z-index:-1;pointer-events:none}
+.cover img{transition:transform .5s}
+.cover:after{content:'';background:linear-gradient(transparent 27%,#08151a0a 40%,#04131455 65%,#041112eb 102%)}
+.cover div{display:flex;width:100%;justify-content:space-between;align-items:center;gap:.22em;padding:0 6cqw 5.3cqw;color:#fff;font:535 9.5cqw/1.04 var(--serif);letter-spacing:-.03em}
+.cover.solar div:lang(fr),.cover.life div:lang(fr),.cover.elements div:lang(sv){font-size:8.45cqw}
+.cover i{display:grid;place-items:center;flex:none;width:11cqw;height:11cqw;color:white;border:1px solid #ffffff99;border-radius:50%;background:#0001}
+.cover i svg{width:6.1cqw;height:6.1cqw;stroke-width:1.75}
+.cover.solar{background:black}
 .cover.solar img{object-fit:contain;transform:translateY(-9%) rotate(-12deg) scale(1.11)}
-.cover.solar:after{background:radial-gradient(ellipse at 70% 8%,#40518e38,transparent 58%),linear-gradient(transparent 62%,#09122f)}
-.cover.solar i{background:#ffde82}
-.cover.weather i{background:#afddff}
-.cover.life i{background:#ffb5b1}
+.cover.solar:after{background:radial-gradient(ellipse at 70% 8%,#40518e38,transparent 58%),linear-gradient(transparent 55%,#07151d)}
 .cover.weather img{object-position:24% center}
 .cover.life img{object-position:50% 34%}
-.cover.dinos img{object-position:50% 30%}
+.cover.dinos img{object-position:50% 25%}
 .cover.volcano img{object-position:50% 40%}
-.cover.elements img{object-position:50% 23%}
-.cover:after{background:linear-gradient(transparent 38%,#09182f2b 59%,#060f22ef)}
-.home aside{padding:.76em 1.15em}
+.cover.elements img{object-position:50% 28%}
+aside{display:flex;align-items:center;gap:1em;padding:1em 0 0;border-top:1px solid var(--line);margin:auto}
+aside>svg{width:1.8em;height:1.8em;color:var(--gold);stroke-width:1.25}
+aside strong{font:580 1.15em/1.15 var(--serif);letter-spacing:-.02em;color:var(--teal)}
+aside div{flex:1}
+aside p{margin-top:.15em}
+aside .round{color:var(--teal);background:transparent}
 .guide .heading{margin-bottom:1em}
 .guide footer{margin:.85em auto 0;color:#52686a}
 .guide footer button{font-size:.92em;min-height:44px;text-decoration:underline;text-underline-offset:.2em}
 .spread{display:grid;grid-template-columns:1.5fr 1fr;gap:3.6%;align-items:center}
-.exposure,.duo{height:clamp(295px,min(43vh,37vw),540px);position:relative;background:#000;overflow:hidden;border-radius:var(--round);box-shadow:0 4px 0 #1834471c}
+.exposure,.duo{height:clamp(295px,min(43vh,37vw),540px);position:relative;background:#000;overflow:hidden;border-radius:var(--round);border:1px solid #172f2c12}
 .exposure>img,.exposure canvas,.field-link img{width:100%;height:100%;object-fit:cover;display:block}
 .exposure.solar>img,.exposure.shot-chrysalis>img,.exposure.shot-emerge>img,.exposure.shot-chicks>img,.exposure.shot-seedling>img,.exposure.shot-snow>img,.exposure.shot-seeds>img,.exposure.shot-rainbow>img,.exposure.shot-storm>img,.quiz .exposure>img{object-fit:contain}
 .exposure.shot-snow,.exposure.shot-seeds,.exposure.shot-seed{background:#e8e7d9}
@@ -32,17 +37,17 @@
 .shot-fog img{object-position:50% 20%}
 .on-photo{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between}
 .on-photo .round{background:#fffef6ed;border-color:#fff8;box-shadow:0 2px 6px #0002}
-[data-do=keep] svg{color:#dc4556}
+[data-do=keep] svg{color:#a34842}
 .spread section{text-align:center}
-.kicker{display:inline-block;font-size:1.03em;color:var(--teal);font-weight:900;margin-bottom:.6em}
+.kicker{display:inline-block;font-size:1.03em;color:var(--teal);font-weight:650;margin-bottom:.6em}
 .spread h2{font-size:clamp(30px,3.65vw,54px);overflow-wrap:anywhere}
 .spread section p{font-size:clamp(18px,1.8vw,26px);margin:.66em auto;max-width:36ch;line-height:1.38}
 .spread section small{display:block;color:#546476}
 .spread .pager{margin-top:1.05em}
 .rail,.families,.options{display:grid;gap:clamp(6px,1vw,16px)}
 .rail{margin:var(--gap) auto 0;grid-template-columns:repeat(var(--count),minmax(0,1fr))}
-.rail button,.families button,.options button{overflow:hidden;background:var(--light);border-radius:16px;box-shadow:0 3px 0 #1934491c}
-.rail button[aria-pressed=true],.families button[aria-pressed=true]{background:var(--teal);color:white;outline:3px solid var(--teal);outline-offset:0}
+.rail button,.families button,.options button{overflow:hidden;background:var(--light);border-radius:10px;border:1px solid var(--line)}
+.rail button[aria-pressed=true],.families button[aria-pressed=true]{background:var(--teal);color:white;outline:1.5px solid var(--teal);border-color:var(--teal);outline-offset:0}
 .rail button img{width:100%;height:clamp(62px,8.5vh,112px);object-fit:cover;display:block}
 .rail.solar button img,.field-link.solar img{background:#000;object-fit:contain}
 .rail span{display:block;font-size:clamp(13px,1.35vw,19px);padding:.5em 0;letter-spacing:-.03em}
@@ -51,11 +56,11 @@
 .families button{display:flex;align-items:center;gap:.63em}
 .families img{width:35%;height:clamp(48px,5.6vw,78px);object-fit:cover}
 .families span{font-size:clamp(16px,1.73vw,24px)}
-.field-link{display:block;text-align:center;font-weight:900;align-self:start}
+.field-link{display:block;text-align:center;font-weight:650;align-self:start}
 .field-link img{height:auto;aspect-ratio:1}
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;color:#fff;text-align:center}
 .duo .globe{height:clamp(160px,min(31vh,24vw),350px);display:flex;align-items:center;justify-content:center}
-.duo b{display:block;margin:.5em auto 0;font-size:1.15em;font-weight:900}
+.duo b{display:block;margin:.5em auto 0;font-size:1.15em;font-weight:650}
 .duo img{flex:none}
 .hint,.weather-actions,.success{display:flex;justify-content:center;align-items:center;gap:1em;margin:1.25em auto 0}
 .weather-actions .primary,.success{width:auto;padding:.75em 1em}
@@ -70,13 +75,14 @@
 .options span{display:block;padding:.55em .15em;font-size:clamp(13px,1.3vw,18px);overflow-wrap:anywhere}
 .hint{font-size:1.15em;color:var(--teal)}
 .whole{background:black;border-radius:1em;overflow:hidden;text-align:center}
+.whole.plate{background:white;padding:2%}
 .whole img{display:block;width:100%;height:min(58vh,660px);object-fit:contain}
 .source{display:flex;align-items:center;gap:1em;overflow-wrap:anywhere;padding:1em 0;border-bottom:1px solid var(--line);font-size:.9em}
-.source img{width:4em;height:4em;border-radius:12px;object-fit:cover;flex:none}
+.source img{background:white;width:4em;height:4em;border-radius:12px;object-fit:cover;flex:none}
 .source a{color:var(--teal);text-decoration:underline}
 @media(min-width:761px) and (max-aspect-ratio:1/1){
   .covers{grid-template-columns:1fr 1fr;gap:1.3em}
-  .cover{height:clamp(164px,20.8vh,29vw)}
+  .cover{height:clamp(155px,20vh,29vw)}
   .cover div,:lang(sv) .cover div{font-size:8.7cqw}
   .spread{display:block}
   .spread section{margin:1.5em auto 0}
@@ -97,7 +103,8 @@
   .cover{height:clamp(140px,20vh,32vw)}
   .cover div,:lang(sv) .cover div{font-size:10cqw;padding:0 5cqw 7cqw}
   .cover i{width:16cqw;height:16cqw}
-  .home aside{padding:.7em}
+  .home aside{padding:.75em 0;gap:.4em;font-size:15px}
+  .home aside>svg{display:none}
   .guide .heading{justify-content:center;text-align:center}
   .guide .heading h1{width:100%}
   .spread{display:block}
@@ -129,4 +136,5 @@
   .cover div,:lang(sv) .cover div,.cover.solar div:lang(fr),.cover.life div:lang(fr),.cover.elements div:lang(sv){justify-content:center;font-size:11.5cqw;text-align:center}
   .cover.solar div:lang(fr){font-size:10.4cqw}
   .cover.weather img{object-position:16% center}
+  aside .round{border-color:transparent}
 }

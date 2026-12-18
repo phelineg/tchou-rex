@@ -1,4 +1,5 @@
 import {space,sky,water,cycles} from './field-notes.js'
+import {reconstructions} from './topics.js'
 import {credits} from './credits.js'
 import {icon} from './icons.js'
 import {lakeEffect} from './lake.js'
@@ -9,8 +10,8 @@ export const labels = {
   explore:'Explore|Explorer|Utforska',compare:'Compare|Comparer|Jämför',makeRain:'Make rain|Faire pleuvoir|Skapa regn',
   nextPhoto:'What comes next?|Et après ?|Vad kommer sen?',again:'Try again|Essaie encore|Försök igen',
   rightAnswer:'That’s right!|Bravo !|Rätt!',cycle:'Life cycle|Cycle de vie|Livscykel',
-  credit:'Photo credits|Crédits photos|Fotokällor',full:'See the whole photo|Voir toute la photo|Visa hela bilden',
-  terms:'Photographs via Wikimedia Commons. Images are resized, converted to WebP and cropped for display. Each retains its listed licence. The lake animation is an illustration.|Photos de Wikimedia Commons redimensionnées, converties en WebP et recadrées à l’écran. Chaque photo conserve sa licence. L’animation du lac est une illustration.|Fotografier från Wikimedia Commons. Bilderna har skalats om, konverterats till WebP och beskurits för visning. Varje bild behåller sin angivna licens. Sjöns animering är en illustration.',
+  credit:'Image credits|Crédits des images|Bildkällor',full:'See the whole photo|Voir toute la photo|Visa hela bilden',
+  terms:'Photographs and scientific reconstructions via Wikimedia Commons. Images are resized, converted to WebP and cropped for display. Each retains its listed licence. The lake animation is an illustration.|Photos et reconstitutions scientifiques de Wikimedia Commons redimensionnées, converties en WebP et recadrées à l’écran. Chaque photo conserve sa licence. L’animation du lac est une illustration.|Foton och vetenskapliga rekonstruktioner från Wikimedia Commons. Bilderna har skalats om, konverterats till WebP och beskurits för visning. Varje bild behåller sin angivna licens. Sjöns animering är en illustration.',
   scale:'Globe widths to scale, without counting rings. The gap is imaginary.|Largeurs à la même échelle, sans les anneaux. L’espace entre les deux est imaginaire.|Klotens bredd visas i samma skala, utan ringarna. Avståndet är påhittat.',
   star:'Our star|Notre étoile|Vår stjärna',satellite:'Earth’s moon|Satellite de la Terre|Jordens måne',
   planet:'Planet|Planète|Planet',same:'Nearly the same width!|Presque la même largeur !|Nästan lika breda!',
@@ -135,6 +136,9 @@ export function createGuide({t,button,listen,read,render,openDialog,saved,save})
     const link='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(file)
     return `<div class="source">${photo(id)}<div><a href="${link}" target="_blank" rel="noopener noreferrer">${file.replaceAll('_',' ')}</a><br>${author} · ${url?`<a href="${url}" target="_blank" rel="noopener noreferrer">${licence}</a>`:licence}</div></div>`
   }
+  function enlarged(id,title,back='') {
+    openDialog(`<div class="toolbar">${back}<h2>${title}</h2>${button('close','close','close')}</div><div class="whole ${reconstructions.includes(id)||id.startsWith('bones')?'plate':''}">${photo(id,title)}</div>${source(creditFor(id))}`)
+  }
   function showCredits() {
     openDialog(`<div class="toolbar"><h2>${t('credit')}</h2>${button('close','close','close')}</div><p>${t('terms')}</p>${credits.map(source).join('')}`)
   }
@@ -143,7 +147,7 @@ export function createGuide({t,button,listen,read,render,openDialog,saved,save})
     if (!covers[section]) return false
     if (key==='whole') {
       const [id,name]=rows()[index]
-      openDialog(`<div class="toolbar"><h2>${t(name)}</h2>${button('close','close','close')}</div><div class="whole">${photo(id,t(name))}</div>${source(creditFor(id))}`)
+      enlarged(id,t(name))
       return true
     }
     if (key==='keep') {
@@ -179,6 +183,6 @@ export function createGuide({t,button,listen,read,render,openDialog,saved,save})
     refresh()
     return true
   }
-  return {enter,view,speech,savedTile,handle,
+  return {enter,view,speech,savedTile,handle,enlarged,
     effect:canvas=>mode==='makeRain'?lakeEffect(canvas,index):undefined}
 }

@@ -1,6 +1,6 @@
 import {elements} from './elements.js'
-import {dinosaurs,layers,eruption,discoveries} from './topics.js'
-import {icon,bulb} from './icons.js'
+import {dinosaurs,layers,eruption,discoveries,reconstructions,volcanoPhotos} from './topics.js'
+import {icon} from './icons.js'
 import {animate} from './lava.js'
 import {createGuide,covers,labels} from './guide.js'
 
@@ -15,9 +15,15 @@ let lang = load('language',0)
 let sound = load('sound',true)
 const saved = new Set(load('favourites',[]))
 let fact = 0, step = 0, mode = 'layers', timer, zoom = false, filter = 'all'
+let showBones = false
 let page, current, stopAnimation, utterance
 const words = {
   ...labels,
+  field:'Photos|Photos|Foton', animal:'Life reconstruction|Reconstitution|Rekonstruktion',
+  skeleton:'Skeleton|Squelette|Skelett', skull:'Skull|Crâne|Skalle',
+  museum:'Museum displays can include casts and reconstructed bones.|Les musées exposent aussi des moulages et des os reconstitués.|Museer visar även avgjutningar och rekonstruerade ben.',
+  enlarge:'Enlarge image|Agrandir l’image|Förstora bilden',
+  model:'Illustrated cross-section|Coupe illustrée|Illustration i genomskärning',
   home:'Home|Accueil|Hem', favourites:'Favourites|Favoris|Favoriter',
   empty:'Tap a heart to save a discovery here.|Touche un cœur pour garder ta découverte ici.|Tryck på ett hjärta för att spara din upptäckt här.',
   title:'What will we explore?|On explore quoi ?|Vad ska vi utforska?',
@@ -44,6 +50,7 @@ const words = {
   note:'The colours are imagined. Lengths are approximate.|Les couleurs sont imaginées. Les longueurs sont approximatives.|Färgerna är påhittade. Längderna är ungefärliga.'
 }
 const t = s => (words[s] || s).split('|')[lang] || s
+const creditsLink = () => `<button class="credits-link" data-do="credits">${t('credit')}</button>`
 const topics = ['elements','volcano','dinos',...Object.keys(covers)]
 const button = (action,symbol,label,extra='',filled=false) =>
   `<button class="round" data-do="${action}" aria-label="${t(label)}" ${extra}>${icon(symbol,filled)}</button>`
@@ -77,12 +84,11 @@ function header() {
     </nav></header>`
 }
 function home() {
-  const rays = '<svg aria-hidden="true" viewBox="0 0 42 46" fill="none" stroke="#f8a82d" stroke-width="6" stroke-linecap="round"><path d="M33 14 23 3M24 25 5 19M26 37 13 41"/></svg>'
   return `<main class="home">
-    <h1>${rays}${t('title')}${rays}</h1>
+    <h1>${t('title')}</h1>
     <div class="covers">${topics.map(k=>`<a class="cover ${k}" href="#${k}">
       <img src="art/${covers[k]||k}.webp" alt=""><div><span>${t(k)}</span><i>${icon('right')}</i></div></a>`).join('')}</div>
-    <aside>${bulb}<div aria-live="polite"><strong>${t('fact')}</strong><p>${t(discoveries[fact])}</p></div>
+    <aside>${icon('spark')}<div aria-live="polite"><strong>${t('fact')}</strong><p>${t(discoveries[fact])}</p></div>
       ${listen()}${button('shuffle','shuffle','shuffle')}</aside>
   </main>`
 }
@@ -99,14 +105,14 @@ function table() {
       <span style="grid-area:6 / 3">57–71</span><span style="grid-area:7 / 3">89–103</span>
       <span style="grid-area:8 / 1 / 9 / 3">57–71 →</span><span style="grid-area:9 / 1 / 10 / 3">89–103 →</span>
     </div></div>
-    <footer>${['metal','semi','other','noble','unknown'].map(k=>`<span><i class="${k}"></i>${t(k)}</span>`).join('')}</footer></main>`
+    <footer>${['metal','semi','other','noble','unknown'].map(k=>`<span><i class="${k}"></i>${t(k)}</span>`).join('')}${creditsLink()}</footer></main>`
 }
-function picture(i,dino=false) {
-  const count = dino?3:4
-  return `<div class="picture ${dino?'animal':'use'}" style="background-position:${i%count/(count-1)*100}% ${Math.floor(i/count)/(count-1)*100}%"></div>`
+function picture(id,kind='use',enlarge=false) {
+  const img = `<img class="picture ${kind} pic-${id}" src="art/${id}.webp" alt="">`
+  return enlarge ? `<button data-do="expand" class="expand" aria-label="${t('enlarge')}">${img}<i>${icon('zoom')}</i></button>` : img
 }
 function dinoTile(i) {
-  return `<button class="specimen" data-do="d${i}">${picture(i,true)}<span>${dinosaurs[i][0]}</span></button>`
+  return `<button class="specimen" data-do="d${i}">${picture(reconstructions[i],'animal')}<span>${dinosaurs[i][0]}</span></button>`
 }
 const filtered = () => dinosaurs.map((d,i)=>i).filter(i=>filter==='all' || (filter==='leaf') === (dinosaurs[i][2]==='leaf'))
 function collection() {
@@ -115,7 +121,7 @@ function collection() {
     `<div class="empty">${icon('heart')}<p>${t('empty')}</p><a class="pill" href="#home">${icon('left')}${t('home')}</a></div>`}</main>`
   return `<main><div class="heading"><h1>${t(page)}</h1><div class="tabs">${['all','leaf','meat'].map(k=>
     `<button aria-pressed="${filter===k}" data-do="${k}">${k==='all'?'':icon(k)}${t(k)}</button>`).join('')}</div></div>
-    <div class="grid">${filtered().map(dinoTile).join('')}</div><footer>${t('note')}</footer></main>`
+    <div class="grid specimens">${filtered().map(dinoTile).join('')}</div><footer>${t('note')}${creditsLink()}</footer></main>`
 }
 function cardContent(id) {
   const i = +id.slice(1)
@@ -123,13 +129,16 @@ function cardContent(id) {
     const [name,length,diet,place,period,...info] = dinosaurs[i]
     const size = length.toLocaleString(locales[lang])+' m'
     const traits = [[diet,t(diet)],['globe',t(place)],['ruler','≈ '+size],['clock',t(period)]]
-    return {name,pic:picture(i,true),traits,info:info[lang],audio:[name,t(diet),t(place),size,t(period),info[lang]].join('. ')}
+    const asset = showBones?'bones'+i:reconstructions[i]
+    const pic = picture(asset,showBones?'bones':'animal',true)
+    const toggle = `<div class="tabs anatomy"><button data-do="alive" aria-pressed="${!showBones}">${t('animal')}</button><button data-do="bones" aria-pressed="${showBones}">${t(i===5?'skull':'skeleton')}</button></div>`
+    return {name,pic,asset,toggle,traits,info:info[lang],audio:[name,t(diet),t(place),size,t(period),info[lang]].join('. ')}
   }
   const e = elements[i]
   const name = e.names[lang]
-  const pic = e.photo>=0?picture(e.photo):`<div class="symbol ${e.family}">${e.symbol}<span>${e.n} ${t('protons')}</span></div>`
+  const pic = e.photo?picture(e.photo,'use',true):`<div class="symbol ${e.family}">${e.symbol}<span>${e.n} ${t('protons')}</span></div>`
   const traits = e.traits.map(k=>[k,t(k)])
-  return {name,pic,traits,info:e.facts[lang],audio:[name,...e.traits.map(t),e.facts[lang]].join('. '),
+  return {name,pic,asset:e.photo,traits,info:e.facts[lang],audio:[name,...e.traits.map(t),e.facts[lang]].join('. '),
     badge:`<div class="mini ${e.family}">${e.n} <b>${e.symbol}</b></div>`}
 }
 function openDialog(html) {
@@ -138,14 +147,15 @@ function openDialog(html) {
   modal.scrollTop = 0
 }
 function showCard(id,voice=true) {
+  if (!current || current[0]!==id[0]) showBones=false
   current = id
-  const {name,pic,traits,info,audio,badge} = cardContent(id)
+  const {name,pic,traits,info,audio,badge,toggle} = cardContent(id)
   const liked = saved.has(id)
-  openDialog(`<div class="toolbar">${badge||''}
+  openDialog(`<div class="toolbar">${badge||toggle||''}
     ${button('save','heart','favourites',`aria-pressed="${liked}"`,liked)}${button('close','close','close')}</div>
-    <div class="card">${pic}<div><h2 class="${name.length>12?'long':''}">${name}</h2>
+    <div class="card ${toggle?'dino-detail':''}">${pic}<div><h2 class="${name.length>12?'long':''}">${name}</h2>
       <div class="traits">${traits.map(([k,label])=>`<span class="${k}">${icon(k)}${label}</span>`).join('')}</div>
-      <p>${info}</p>${badge?`<small>${t('room')}</small>`:''}</div></div>
+      <p>${info}</p><small>${t(badge?'room':showBones?'museum':'note')}</small></div></div>
     <div class="pager">${button('prev','left','back')}${listen()}${button('next','right','next')}</div>`)
   if (voice) read(audio)
 }
@@ -156,22 +166,34 @@ function turn(delta) {
 }
 function photoList() {
   current = null
-  openDialog(`<div class="toolbar"><h2>${t('photos')}</h2>${button('close','close','close')}</div><div class="grid photos">${elements.filter(e=>e.photo>=0).map(e=>
+  openDialog(`<div class="toolbar"><h2>${t('photos')}</h2>${button('close','close','close')}</div><div class="grid photos">${elements.filter(e=>e.photo).map(e=>
     `<button class="specimen" data-do="e${e.n-1}">${picture(e.photo)}<span>${e.names[lang]}</span></button>`).join('')}</div>`)
 }
 function volcano() {
   const inside = mode==='layers'
+  const heading = `<div class="heading"><h1>${t('volcano')}</h1><div class="tabs">${['layers','eruption','field'].map(k=>`<button data-do="${k}" aria-pressed="${mode===k}">${t(k)}</button>`).join('')}</div></div>`
+  if (mode==='field') {
+    const [image,title,place,text] = volcanoPhotos[step]
+    return `<main class="guide">${heading}
+      <div class="spread">
+        <div class="exposure"><img src="art/${image}.webp" alt="${t(title)}"><div class="on-photo">${button('expand','zoom','enlarge')}</div></div>
+        <section aria-live="polite"><b class="kicker">${t(place)}</b><h2>${t(title)}</h2><p>${t(text)}</p>
+          <div class="pager">${button('previous','left','back')}${listen()}${button('advance','right','next')}</div></section>
+      </div>
+      <div class="rail weather" style="--count:${volcanoPhotos.length}">${volcanoPhotos.map(([asset,label],i)=>`<button data-do="step${i}" aria-pressed="${i===step}"><img src="art/${asset}.webp" alt=""><span>${t(label)}</span></button>`).join('')}</div>
+      <footer>${creditsLink()}</footer></main>`
+  }
   const items = inside ? layers.map(l=>l.slice(2)) : eruption
   const [name,info] = items[step].map(t)
   const action = timer?'pause':step===items.length-1?'repeat':'play'
-  return `<main><div class="heading"><h1>${t('volcano')}</h1><div class="tabs">${['layers','eruption'].map(k=>`<button data-do="${k}" aria-pressed="${mode===k}">${t(k)}</button>`).join('')}</div></div>
-    <div class="lesson"><div class="mountain"><img src="art/inside.webp" alt="${t('volcano')}">
+  return `<main>${heading}
+    <div class="lesson"><div class="mountain"><img src="art/cutaway.svg" alt="${t('model')}">
     ${inside?layers.map(([x,y],i)=>`<button class="pin" aria-pressed="${step===i}" data-do="step${i}" style="left:${x}%;top:${y}%">${i+1}</button>`).join(''):'<canvas width="1200" height="800"></canvas>'}</div>
     <section><div class="numbers">${items.map((item,i)=>`<button data-do="step${i}" aria-pressed="${step===i}">${i+1}</button>`).join('')}</div>
     <div aria-live="polite"><h2>${name}</h2><p>${info}</p></div>
     <div class="pager">${button('previous','left','back',step?'':'disabled')}${listen()}${button('advance','right','next',step===items.length-1?'disabled':'')}</div>
     <button class="primary" data-do="${inside?'eruption':action}">${icon(inside?'play':action,action!=='repeat')}${t(inside?'eruption':action)}</button>
-    </section></div></main>`
+    </section></div><footer>${t('model')}${creditsLink()}</footer></main>`
 }
 function stop() {
   clearTimeout(timer)
@@ -179,6 +201,7 @@ function stop() {
   hush()
 }
 function lessonText() {
+  if (mode==='field') return volcanoPhotos[step].slice(1).map(t).join('. ')
   return (mode==='layers'?layers[step].slice(2):eruption[step]).map(t).join('. ')
 }
 function playStep(auto=false) {
@@ -234,10 +257,22 @@ document.addEventListener('click',event=>{
   if (/^[ed]\d+$/.test(action)) return showCard(action)
   if (action.startsWith('step')) {step=+action.slice(4);return playStep()}
   switch (action) {
+    case 'alive': case 'bones':
+      showBones=action==='bones'
+      return showCard(current,false)
+    case 'return-card': return showCard(current,false)
+    case 'expand': {
+      if (current) {
+        const {name,asset}=cardContent(current)
+        return guide.enlarged(asset,name,button('return-card','left','back'))
+      }
+      const [asset,label]=volcanoPhotos[step]
+      return guide.enlarged(asset,t(label))
+    }
     case 'listen': return read(current?cardContent(current).audio:page==='home'?t(discoveries[fact]):page==='elements'?t('explain'):lessonText(),true)
     case 'explain':
       openDialog(`<div class="toolbar"><h2>${t('question')}</h2>${button('close','close','close')}</div>
-        <div class="card">${picture(13)}<div><p>${t('explain')}</p><div class="pager">${listen()}</div></div></div>`)
+        <div class="card">${picture('ring')}<div><p>${t('explain')}</p><div class="pager">${listen()}</div></div></div>`)
       return read(t('explain'))
     case 'sound':
       sound=!sound
@@ -260,7 +295,7 @@ document.addEventListener('click',event=>{
     case 'photos': return photoList()
     case 'zoom': zoom=!zoom;break
     case 'all': case 'leaf': case 'meat': filter=action;break
-    case 'layers': case 'eruption': mode=action;step=0;return playStep()
+    case 'field': case 'layers': case 'eruption': mode=action;step=0;return playStep()
     case 'repeat': step=0;return playStep(true)
     case 'play': return playStep(true)
     case 'pause': {
@@ -271,8 +306,10 @@ document.addEventListener('click',event=>{
       control.innerHTML = icon('play',true)+t('play')
       return
     }
-    case 'previous': step--;return playStep()
-    case 'advance': step++;return playStep()
+    case 'previous': case 'advance':
+      step+=action==='advance'?1:-1
+      if (mode==='field') step=(step+volcanoPhotos.length)%volcanoPhotos.length
+      return playStep()
   }
   render()
 })

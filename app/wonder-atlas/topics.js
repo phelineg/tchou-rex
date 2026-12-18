@@ -74,3 +74,25 @@ export const discoveries = [
   'Helium is lighter than air. That’s why helium balloons float!|L’hélium est plus léger que l’air. Voilà pourquoi les ballons d’hélium montent !|Helium är lättare än luft. Därför stiger heliumballonger!',
   'Birds are the dinosaurs that still live with us today.|Les oiseaux sont des dinosaures qui vivent encore aujourd’hui.|Fåglar är dinosaurier som fortfarande lever i dag.'
 ]
+
+export const reconstructions = [
+  'rex','triceratops','stegosaurus','brachiosaurus','velociraptor',
+  'ankylosaurus','spinosaurus','parasaurolophus','diplodocus'
+]
+
+export const volcanoPhotos = [
+  ['volcano','Lava fountain|Fontaine de lave|Lavafontän','Kīlauea · Hawaiʻi',
+   'Gas pushes hot lava up into the air. Some pieces land around the opening and build a cone.|Le gaz projette la lave dans les airs. Des morceaux retombent autour de l’ouverture et forment un cône.|Gas pressar upp het lava i luften. Bitar faller ner runt öppningen och bygger upp en kon.'],
+  ['cone','Cone|Cône|Vulkankägla','Augustine · Alaska',
+   'See how the mountain rises out of the sea? Many eruptions built this island.|Tu vois cette montagne qui sort de la mer ? De nombreuses éruptions ont formé cette île.|Ser du hur berget reser sig ur havet? Många utbrott har byggt upp ön.'],
+  ['crater','Crater|Cratère|Krater','Vesuvius · Italy|Vésuve · Italie|Vesuvius · Italien',
+   'Look down into the crater. Its steep walls surround a hollow at the top of the volcano.|Regarde dans le cratère. Ses parois raides entourent un creux au sommet du volcan.|Titta ner i kratern. Branta väggar omger gropen högst upp på vulkanen.'],
+  ['strata','Layers|Couches|Lager','Broken Top · Oregon',
+   'Can you follow a stripe across the cliff? These layers are clues to eruptions long ago.|Peux-tu suivre une bande sur la falaise ? Ces couches gardent la trace de très anciennes éruptions.|Kan du följa en rand längs klippan? Lagren är spår av gamla utbrott.'],
+  ['plume','Ash cloud|Nuage de cendres|Askmoln','Tavurvur · Papua New Guinea|Tavurvur · Papouasie-Nouvelle-Guinée|Tavurvur · Papua Nya Guinea',
+   'The eruption sends tiny pieces of rock high into the sky. Which way is the wind blowing them?|L’éruption projette de minuscules morceaux de roche dans le ciel. Dans quel sens le vent les emporte-t-il ?|Utbrottet kastar upp små bitar av sten i luften. Åt vilket håll blåser de?'],
+  ['channel','Lava flow|Coulée de lave|Lavaflöde','Hawaiʻi',
+   'Follow the glowing river of lava. The dark crust forms as the surface cools.|Suis la rivière de lave brillante. La croûte sombre se forme quand la surface refroidit.|Följ den glödande floden av lava. Den mörka skorpan bildas när ytan svalnar.'],
+  ['coast','At the sea|Au bord de la mer|Vid havet','Hawaiʻi',
+   'Lava meets the sea. Hot rock heats the water, and a white cloud rises.|La lave rencontre la mer. La roche brûlante chauffe l’eau et un nuage blanc s’élève.|Lava når havet. Den heta stenen värmer vattnet och ett vitt moln stiger.']
+]

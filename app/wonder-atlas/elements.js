@@ -118,7 +118,11 @@ Lv Livermorium Livermorium Livermorium|A laboratory in Livermore helped discover
 Ts Tennessine Tennesse Tenness|Its name honours research in Tennessee in the USA.|Son nom célèbre la recherche au Tennessee, aux États-Unis.|Namnet hedrar forskning i Tennessee i USA.
 Og Oganesson Oganesson Oganesson|At the end of our table, each oganesson atom has 118 protons!|Tout au bout du tableau, chaque atome d’oganesson a 118 protons !|Sist i vårt system har varje oganessonatom 118 protoner!`
 
-const photos = [1,2,6,8,10,11,13,14,16,26,29,19,20,79,47,74]
+const photos = {
+  1:'sun',2:'balloons',6:'pencils',8:'diver',10:'neon',11:'salt',13:'foil',14:'chip',
+  16:'sulfur',19:'bananas',20:'milk',26:'chain',29:'wire',47:'spoon',74:'filament',
+  79:'ring',83:'bismuth'
+}
 
 function position(n) {
   if (n >= 57 && n <= 71) return [8,n-54]
@@ -148,6 +152,6 @@ export const elements = rows.split('\n').map((line,i) => {
   if ([43,61].includes(n) || n >= 84) traits.push('radio')
   if ([44,45,46,75,76,77,78,79,85,87].includes(n)) traits.push('rare')
   if (n >= 95) traits.push('lab')
-  const photo = photos.indexOf(n)
+  const photo = photos[n]
   return {symbol,n,names,facts,row,col,family,traits,photo}
 })
